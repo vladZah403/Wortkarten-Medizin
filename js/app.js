@@ -1617,12 +1617,18 @@
     show();
   }
 
-  /** Test answers move intervals too: right on the first try = "Good" (only when the word is
-      due or new, so tests do not inflate intervals), wrong = "Again". */
-  function testGrade(w, right) {
+  /** An answer of the day: for the statistics and the days in a row. */
+  function countAnswer(right) {
     var rec = dayRec();
     rec.reviewed++;
     if (right) rec.correct++;
+    return rec;
+  }
+
+  /** Test answers move intervals too: right on the first try = "Good" (only when the word is
+      due or new, so tests do not inflate intervals), wrong = "Again". */
+  function testGrade(w, right) {
+    var rec = countAnswer(right);
     if (sess.practice) return;
     var d = today(), before = S.progress[w.id], wasNew = !before || !before.lastSeen;
     if (right && !wasNew && !SRS.isDue(before, d)) return;
@@ -2174,6 +2180,7 @@
     sess.answered = k;
     sess.gapOk[it.gap] = right;
     tick();
+    countAnswer(right);
     noteResult(RGAP[it.id], right);
     save();
     render();
@@ -2286,6 +2293,7 @@
     if (!it.again) {
       var rec = dayRec();
       rec.listen = (rec.listen || 0) + 1;
+      countAnswer(right);
       noteResult(n, right);
       if (!right) sess.items.push({ id: n.id, again: true }); // once more at the end
     }
