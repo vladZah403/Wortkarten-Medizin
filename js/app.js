@@ -141,6 +141,7 @@
     cross: svg(24, '<path d="M12 5v14M5 12h14"/>', 2.8),
     body: svg(22, '<circle cx="12" cy="4.5" r="2.5"/><path d="M6 9h12M12 9v6M9 21l3-6 3 6"/>'),
     chat: svg(22, '<path d="M4 5h16v11H9l-5 4z"/>'),
+    phrase: svg(22, '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
     swap: svg(22, '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
     pain: svg(22, '<path d="M3 18h18M5 18v-3M9 18v-6M13 18V9M17 18V6"/>'),
     info: svg(18, '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>', 2.2)
@@ -299,7 +300,7 @@
 
   // ---------------------------------------------------------------- state
 
-  var ui = { tab: 'today', pages: [], dict: { q: '', topic: '', filter: '' }, stats: { period: 'week' } };
+  var ui = { tab: 'today', pages: [], dict: { q: '', topic: '', filter: '' }, stats: { period: 'week' }, phr: { q: '', group: '' } };
   var sess = null;
 
   function queue(words) {
@@ -425,6 +426,7 @@
         '<div class="hero-text">Следующие повторения — завтра после 04:00. Можно потренироваться или взять ещё карточек.</div>' +
         '<div class="hero-actions"><button class="btn btn-primary btn-pill" data-act="more-new">' + I.plus + 'Ещё 5 новых карточек</button></div>';
     var tiles = [];
+    tiles.push(quickTile('open-phrases', '', 'cyan', I.phrase, 'Разговорник', 'Фраза крупно'));
     if (has(isPic)) tiles.push(quickTile('open-body', '', 'teal', I.body, 'Схема тела', 'Картинка → слово'));
     if (has(isSituation)) tiles.push(quickTile('start-situation', '', 'blue', I.chat, 'Ситуация', 'Что сказать пациенту'));
     if (has(isTerm)) tiles.push(quickTile('start-term', '', 'indigo', I.swap, 'Термины', 'Врач ↔ пациент'));
@@ -492,7 +494,8 @@
       return '<button class="mode-row" data-act="' + act + '"' + (arg ? ' data-arg="' + arg + '"' : '') + '>' +
         '<span class="ico ' + color + '">' + icon + '</span><span class="t"><b>' + title + '</b><small>' + sub + '</small></span>' + I.chevron + '</button>';
     };
-    var med = (has(isPic) ? row('start-body', '', 'teal', I.body, 'Картинка → слово', 'Схема тела и картинки · 4 варианта') : '') +
+    var med = row('open-phrases', '', 'cyan', I.phrase, 'Разговорник', 'Фраза для пациента крупно и вслух') +
+      (has(isPic) ? row('start-body', '', 'teal', I.body, 'Картинка → слово', 'Схема тела и картинки · 4 варианта') : '') +
       (has(isSituation) ? row('start-situation', '', 'blue', I.chat, 'Ситуация → фраза', 'Что сказать пациенту · 3 варианта') : '') +
       (has(isTerm) ? row('start-term', '', 'indigo', I.swap, 'Термин ↔ простыми словами', 'Как говорят врачи и как понятно пациенту') : '') +
       (PAIN.length ? row('open-pain', '', 'red', I.pain, 'Шкала боли', 'Вопрос, ответы 0–10 и вид боли') : '');
@@ -568,7 +571,8 @@
 
   function pageScreen() {
     var pg = topPage();
-    var body = { word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
+    if (pg.name === 'say') return sayScreen(pg);
+    var body = { phrases: phrasesPage, word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
       deck: deckPage, body: bodyPage, pain: painPage }[pg.name](pg);
     return '<div class="screen"><div class="scroll" id="scroll">' + body + '</div>' + tabsHtml() + '</div>';
   }
@@ -813,6 +817,89 @@
           }).join('') + '</div>'
         : '') +
       '<button class="btn btn-soft" data-act="pain-practice">' + I.cards + 'Тренировать фразы шкалы</button>';
+  }
+
+  // ---- phrasebook: a phrase big on the screen and aloud, to show or play to a patient
+
+  var EXPLAIN = { de: 'Erklären', ru: 'Объяснить пациенту' };
+
+  /** Phrases for patients: phrase cards and the patient sentences of the term pairs. */
+  function phraseItems() {
+    var out = [];
+    WORDS.forEach(function (w) {
+      if (!active(w)) return;
+      if (w.pos === 'phrase') out.push({ key: w.id, id: w.id, part: '', de: w.de, ru: w.ru, group: w.topic });
+      if (w.alEx) out.push({ key: 'alex:' + w.id, id: w.id, part: 'alex', de: w.alEx, ru: w.alExRu || w.ru, group: 'explain' });
+    });
+    return out;
+  }
+  function phraseByKey(key) {
+    var i = (key || '').indexOf(':'), part = i < 0 ? '' : key.slice(0, i), id = i < 0 ? key : key.slice(i + 1), w = BY[id];
+    if (!w) return null;
+    return part === 'alex' ? { key: key, id: id, part: part, de: w.alEx, ru: w.alExRu || w.ru } : { key: key, id: id, part: '', de: w.de, ru: w.ru };
+  }
+  function groupName(g) { return g === 'explain' ? EXPLAIN : TOPIC[g] || { de: g, ru: g }; }
+
+  function phrasesPage() {
+    var all = phraseItems(), groups = [];
+    all.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+    var f = ui.phr;
+    if (f.group && f.group !== 'fav' && groups.indexOf(f.group) < 0) f.group = '';
+    var chips = '<button class="chip' + (!f.group ? ' on' : '') + '" data-act="phr-group" data-arg="">Все · ' + all.length + '</button>' +
+      '<button class="chip' + (f.group === 'fav' ? ' on' : '') + '" data-act="phr-group" data-arg="fav">Избранные</button>' +
+      groups.map(function (g) {
+        return '<button class="chip' + (f.group === g ? ' on' : '') + '" data-act="phr-group" data-arg="' + g + '">' + esc(groupName(g).ru) + '</button>';
+      }).join('');
+    return pageHead('Разговорник') +
+      '<p class="muted" style="margin:-6px 0 0;font-size:15px">Нажмите на фразу: она откроется крупно и прозвучит. Можно показать пациенту или дать послушать.</p>' +
+      '<label class="search"><span class="muted">' + I.search + '</span>' +
+        '<input type="search" id="phr-q" data-input="phr-q" placeholder="Поиск по-немецки или по-русски" aria-label="Поиск фразы" value="' + esc(f.q) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<div class="chips" id="chips1">' + chips + '</div>' +
+      '<div id="phr-list">' + phraseList() + '</div>';
+  }
+
+  function phraseList() {
+    var f = ui.phr, q = norm(f.q.trim());
+    var list = phraseItems().filter(function (p) {
+      if (f.group === 'fav') { if (!S.favs[p.id]) return false; }
+      else if (f.group && p.group !== f.group) return false;
+      return !q || norm(p.de + ' ' + p.ru).indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      return '<div class="list"><div class="empty">' + (f.group === 'fav' && !q ? 'Отметьте фразу закладкой на карточке — она появится здесь' : 'Ничего не найдено') + '</div></div>';
+    }
+    var html = '', last = null;
+    list.forEach(function (p) {
+      if (p.group !== last && !f.group) {
+        html += (last === null ? '' : '</div>') + '<div class="section-title" lang="de">' + esc(groupName(p.group).de) +
+          ' <span class="muted" style="font-weight:400">· ' + esc(groupName(p.group).ru) + '</span></div><div class="list">';
+        last = p.group;
+      }
+      html += phraseRow(p);
+    });
+    return f.group ? '<div class="list">' + html + '</div>' : '<div class="stack-list">' + html + '</div></div>';
+  }
+
+  function phraseRow(p) {
+    return '<div class="row"><button class="sp" data-act="say-phrase" data-arg="' + esc(p.key) + '" aria-label="Озвучить фразу">' + I.speakerSm + '</button>' +
+      '<button class="row-open" data-act="open-say" data-arg="' + esc(p.key) + '"><span class="row-main">' +
+        '<span class="row-de ph" lang="de" style="display:block">' + esc(p.de) + '</span>' +
+        '<span class="row-ru" style="display:block">' + esc(p.ru) + '</span></span>' + I.chevron + '</button></div>';
+  }
+
+  /** One phrase over the whole screen; "turn" puts it upside down for a patient across the table. */
+  function sayScreen(pg) {
+    var p = phraseByKey(pg.key);
+    if (!p) return '<div class="screen"><div class="scroll">' + pageHead('Фраза') + '<div class="panel muted">Фраза не найдена.</div></div></div>';
+    var turned = !!ui.sayTurned;
+    return '<div class="screen say-screen"><div class="scroll" id="scroll">' +
+      pageHead('Покажите пациенту', favBtn(p.id)) +
+      '<div class="say-card' + (turned ? ' turned' : '') + '"><div class="say-de" lang="de">' + esc(p.de) + '</div></div>' +
+      '<div class="say-ru">' + esc(p.ru) + '</div>' +
+      '<button class="play-big" data-act="say-phrase" data-arg="' + esc(p.key) + '" aria-label="Прослушать ещё раз">' + I.speaker.replace('width="24" height="24"', 'width="48" height="48"') + '</button>' +
+      '<div class="btn-row"><button class="btn btn-soft" data-act="say-turn" aria-pressed="' + turned + '">' + I.rotate + (turned ? 'Повернуть к себе' : 'Повернуть к пациенту') + '</button></div>' +
+      '<div class="note" style="text-align:center">' + DISCLAIMER + '</div>' +
+    '</div></div>';
   }
 
   // ---- add / edit
@@ -2080,6 +2167,15 @@
     'start-term': function () { startTerm(); },
     'sit-answer': answerSituation,
     'sit-tr': function () { if (sess) { sess.showTr = !sess.showTr; render(); } },
+    'open-phrases': function () { openPage({ name: 'phrases' }); },
+    'phr-group': function (arg) { ui.phr.group = arg; render(); },
+    'open-say': function (arg) {
+      ui.sayTurned = false;
+      openPage({ name: 'say', key: arg });
+      ACT['say-phrase'](arg);
+    },
+    'say-phrase': function (arg) { var p = phraseByKey(arg); if (p) Speech.play(BY[p.id], p.part); },
+    'say-turn': function () { ui.sayTurned = !ui.sayTurned; render(); },
     'open-deck': function (arg) { openPage({ name: 'deck', id: arg }); },
     'deck-toggle': function (arg) {
       if (S.settings.off[arg]) delete S.settings.off[arg]; else S.settings.off[arg] = true;
@@ -2201,6 +2297,9 @@
     if (kind === 'dict-q') {
       ui.dict.q = e.target.value;
       document.getElementById('dict-list').innerHTML = dictList();
+    } else if (kind === 'phr-q') {
+      ui.phr.q = e.target.value;
+      document.getElementById('phr-list').innerHTML = phraseList();
     } else if (kind === 'typed') {
       if (sess) sess.typed = e.target.value;
     } else if (kind === 'bulk') {
