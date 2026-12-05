@@ -644,6 +644,7 @@
       ['Вид', TYPE[w.type] || POS[w.pos] || w.pos],
       ['Статус', '<span class="dot ' + st + '" style="display:inline-block;margin-right:6px"></span>' + STATUS[st] + (hidden ? ' · скрыто' : '')]
     ];
+    if (w.situation) rows.push(['Ситуация', '<span lang="de">' + esc(w.situation) + '</span>' + (w.situationRu ? '<div class="small muted" style="margin-top:4px">' + esc(w.situationRu) + '</div>' : '')]);
     if (!w.custom) rows.push(['Проверено медиком', w.checked ? 'да' : 'ещё нет']);
     if (w.img && IMAGES[w.img]) rows.push(['Картинка', 'Servier Medical Art, CC BY 4.0']);
     if (p && p.lastSeen) {
@@ -1532,6 +1533,7 @@
   function show() {
     sess.flipped = false;
     sess.answered = null;
+    sess.showTr = false; // the situation is read in German first
     sess.typed = '';
     render();
     var it = sess.items[sess.i];
@@ -1801,8 +1803,10 @@
     }
     return '<div class="train can-scroll">' + sHead('Ситуация') +
       '<div class="mode-label"><span lang="de">' + esc(TOPIC[w.topic] ? TOPIC[w.topic].de : '') + '</span></div>' +
-      '<div class="sit-card enter"><div class="sit-label">' + I.chat.replace('width="22" height="22"', 'width="18" height="18"') + 'Ситуация</div>' +
-        '<div class="sit-text">' + esc(w.situation) + '</div></div>' +
+      '<div class="sit-card enter"><div class="sit-top"><div class="sit-label">' + I.chat.replace('width="22" height="22"', 'width="18" height="18"') + 'Situation</div>' +
+          (w.situationRu ? '<button class="sit-tr' + (sess.showTr ? ' on' : '') + '" data-act="sit-tr" aria-pressed="' + !!sess.showTr + '">Перевод</button>' : '') + '</div>' +
+        '<div class="sit-text" lang="de">' + esc(w.situation) + '</div>' +
+        (sess.showTr && w.situationRu ? '<div class="sit-ru">' + esc(w.situationRu) + '</div>' : '') + '</div>' +
       '<div class="answers">' + opts + '</div>' + explain +
       (done ? '<div class="foot"><div class="btn-row"><button class="btn btn-soft sq" data-act="say" aria-label="Озвучить фразу">' + I.speaker + '</button>' + nextBtn() + '</div></div>' : '') +
       '</div>';
@@ -1954,7 +1958,7 @@
     if (it.dir === 'ru-de') {
       front = (long ? '' : cardArt(w)) +
         '<div class="ru-word' + (long ? ' long' : '') + '" data-fit="22">' + esc(w.ru) + '</div>' +
-        (w.situation ? '<div class="front-sit">' + esc(w.situation) + '</div>' : '') + '<div class="line"></div>' +
+        (w.situationRu ? '<div class="front-sit">' + esc(w.situationRu) + '</div>' : '') + '<div class="line"></div>' +
         '<div class="hint">' + (w.alltag ? 'Назовите термин и как сказать пациенту' : 'Как это по-немецки? Нажмите, чтобы проверить') + '</div>';
     } else {
       front = (long ? '' : cardArt(w)) +
@@ -1991,7 +1995,8 @@
         (w.exRu ? '<div class="muted" style="font-size:15px">' + esc(w.exRu) + '</div>' : '') + '</div>'
       : '';
     var sit = w.situation
-      ? '<div class="example"><div class="small muted">Ситуация</div><div style="font-size:15px">' + esc(w.situation) + '</div></div>' : '';
+      ? '<div class="example"><div class="small muted">Ситуация</div><div style="font-size:15px;font-weight:500" lang="de">' + esc(w.situation) + '</div>' +
+        (w.situationRu ? '<div class="muted" style="font-size:14px">' + esc(w.situationRu) + '</div>' : '') + '</div>' : '';
     var topic = TOPIC[w.topic] ? TOPIC[w.topic].ru : '';
     var long = w.pos === 'phrase' && w.de.length > 22;
     return '<div class="back-body"><div class="back-head"><div style="min-width:0">' +
@@ -2071,6 +2076,7 @@
     'start-situation': function () { startSituation(); },
     'start-term': function () { startTerm(); },
     'sit-answer': answerSituation,
+    'sit-tr': function () { if (sess) { sess.showTr = !sess.showTr; render(); } },
     'open-deck': function (arg) { openPage({ name: 'deck', id: arg }); },
     'deck-toggle': function (arg) {
       if (S.settings.off[arg]) delete S.settings.off[arg]; else S.settings.off[arg] = true;

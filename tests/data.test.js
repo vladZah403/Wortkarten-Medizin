@@ -54,7 +54,8 @@ test('nouns have an article, phrases do not', () => {
 
 test('situations: the polite Sie form and two explained wrong variants', () => {
   for (const w of WORDS.filter(x => x.type === 'situation')) {
-    assert.ok(w.situation && /[а-яё]/i.test(w.situation), w.id + ': situation in Russian');
+    assert.ok(w.situation && !/[а-яё]/i.test(w.situation) && !DU.test(w.situation), w.id + ': situation in German');
+    assert.ok(w.situationRu && /[а-яё]/i.test(w.situationRu), w.id + ': situation in Russian');
     assert.equal(w.wrong.length, 2, w.id);
     for (const [text, why] of w.wrong) {
       assert.ok(text && why, w.id + ': wrong variant and its reason');

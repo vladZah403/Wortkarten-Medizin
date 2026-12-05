@@ -18,8 +18,8 @@ A web app (PWA): no server, no account, no App Store, works offline.
 - Cards with a simplified SM-2 schedule (Again / Hard / Good / Easy); the
   study day starts at 04:00; overdue reviews first, then new cards up to the
   daily limit
-- **Situation → phrase**: a situation on the ward, three phrases to choose
-  from; the wrong ones use the informal *du* or mean something else, and the
+- **Situation → phrase**: a situation on the ward in German (the Russian
+  translation behind a button), three phrases to choose from; the wrong ones use the informal *du* or mean something else, and the
   app explains why after the answer
 - **Picture → word**: a spot on the body diagram (front, back, face) or an
   illustration, four German words to choose from; an explore screen where a
@@ -90,7 +90,7 @@ iPhone size).
 
 ```
 words      level|kind|word|plural|Russian|example DE|example RU|Austrian variant|extra
-situation  level|s|phrase|Russian|situation|wrong 1|why|wrong 2|why|extra
+situation  level|s|phrase|Russian|situation DE|situation RU|wrong 1|why|wrong 2|why|extra
 term pair  level|t|term|plain word|Russian|example|its Russian|patient sentence|its Russian|extra
 ```
 
