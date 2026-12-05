@@ -20,17 +20,91 @@
     try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
     normalize();
   }
+  /** Stored data can be old, damaged or come from someone else's backup: keep only values of the
+      expected kind, so nothing from it can end up in the page as markup. */
   function normalize() {
+    if (!isObj(S)) S = {};
     S.version = 1;
-    S.progress = S.progress || {};
-    S.custom = S.custom || [];
-    S.edits = S.edits || {};
-    S.history = S.history || [];
-    S.favs = S.favs && typeof S.favs === 'object' ? S.favs : {};
-    S.settings = Object.assign({}, DEFAULTS, S.settings || {});
-    // decks switched off: { deckId: true }
-    if (!S.settings.off || typeof S.settings.off !== 'object' || Array.isArray(S.settings.off)) S.settings.off = {};
-    if (!S.created) S.created = today();
+    S.progress = cleanMap(S.progress, cleanProgress);
+    S.custom = (Array.isArray(S.custom) ? S.custom : []).map(cleanCustom).filter(Boolean);
+    S.edits = cleanMap(S.edits, function (e, id) { return BASE[id] && isObj(e) ? cleanCard(e, true) : null; });
+    S.history = (Array.isArray(S.history) ? S.history : []).map(cleanDay).filter(Boolean);
+    S.favs = cleanMap(S.favs, function (v) { return v ? 1 : null; });
+    S.settings = cleanSettings(S.settings);
+    S.created = day(S.created) || today();
+  }
+
+  var DATE_RE = /^\d{4}-\d\d-\d\d$/, ID_RE = /^[A-Za-z0-9_.:-]{1,80}$/;
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function num(x, d, lo, hi) { return typeof x === 'number' && isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; }
+  function day(x) { return typeof x === 'string' && DATE_RE.test(x) ? x : null; }
+  function cleanMap(obj, fn) {
+    var out = {};
+    if (isObj(obj)) Object.keys(obj).forEach(function (k) { var v = ID_RE.test(k) ? fn(obj[k], k) : null; if (v != null) out[k] = v; });
+    return out;
+  }
+  function cleanProgress(p) {
+    if (!isObj(p)) return null;
+    var q = SRS.fresh();
+    q.ease = num(p.ease, q.ease, 1.3, 10);
+    q.interval = num(p.interval, 0, 0, 3650);
+    q.reps = num(p.reps, 0, 0, 1e6);
+    q.lapses = num(p.lapses, 0, 0, 1e6);
+    q.articleErrors = num(p.articleErrors, 0, 0, 1e6);
+    q.due = day(p.due);
+    q.lastSeen = day(p.lastSeen);
+    if (q.lastSeen && !q.due) q.due = q.lastSeen; // a studied card without a date: due now, not never
+    if (p.hidden) q.hidden = true;
+    return q;
+  }
+  /** The fields of an own card or of an edit: text as text, the rest from the known values. */
+  function cleanCard(c, isEdit) {
+    var w = {};
+    FIELDS.forEach(function (k) { if (c[k] != null && typeof c[k] !== 'object') w[k] = String(c[k]); });
+    var fix = function (k, ok, dflt) { if (k in w && !ok(w[k])) { if (isEdit) delete w[k]; else w[k] = dflt; } };
+    fix('article', function (a) { return /^(der|die|das)?$/.test(a); }, '');
+    fix('topic', function (t) { return !!TOPIC[t]; }, DATA.TOPICS[0].id);
+    fix('pos', function (p) { return !!POS[p]; }, w.article ? 'noun' : 'phrase');
+    fix('level', function (l) { return LEVEL_ORDER.indexOf(l) >= 0; }, 'B1');
+    return w;
+  }
+  function cleanCustom(c) {
+    if (!isObj(c) || typeof c.id !== 'string' || !ID_RE.test(c.id) || BASE[c.id]) return null;
+    var w = cleanCard(c, false);
+    if (!w.de || !w.ru) return null;
+    if (!w.topic) w.topic = DATA.TOPICS[0].id;
+    if (!w.pos) w.pos = w.article ? 'noun' : 'phrase';
+    if (!w.level) w.level = 'B1';
+    w.id = c.id;
+    ['added', 'from', 'now'].forEach(function (k) { if (day(c[k])) w[k] = c[k]; });
+    return w;
+  }
+  var DAY_NUMS = ['reviewed', 'correct', 'new', 'minutes', 'listen', 'artTotal', 'artCorrect', 'artErrors', 'revDone', 'tests'];
+  function cleanDay(h) {
+    if (!isObj(h) || !day(h.date)) return null;
+    var r = { date: h.date };
+    DAY_NUMS.forEach(function (k) { if (k in h) r[k] = num(h[k], 0, 0, 1e6); });
+    ['reviewed', 'correct', 'new', 'minutes'].forEach(function (k) { if (!(k in r)) r[k] = 0; });
+    return r;
+  }
+  function cleanSettings(s) {
+    s = isObj(s) ? s : {};
+    var one = function (v, list, d) { return list.indexOf(v) >= 0 ? v : d; };
+    var out = {
+      newPerDay: Math.round(num(s.newPerDay, DEFAULTS.newPerDay, 0, 40)),
+      reviewLimit: Math.round(num(s.reviewLimit, DEFAULTS.reviewLimit, 25, 500)),
+      autoSpeak: typeof s.autoSpeak === 'boolean' ? s.autoSpeak : DEFAULTS.autoSpeak,
+      showAT: typeof s.showAT === 'boolean' ? s.showAT : DEFAULTS.showAT,
+      level: one(s.level, ['all'].concat(LEVEL_ORDER), DEFAULTS.level),
+      direction: one(s.direction, ['de-ru', 'ru-de', 'mix'], DEFAULTS.direction),
+      theme: one(s.theme, ['light', 'dark', 'system'], DEFAULTS.theme),
+      // decks switched off: { deckId: true }
+      off: {}
+    };
+    if (isObj(s.off)) Object.keys(s.off).forEach(function (k) { if (TOPIC[k] && s.off[k]) out.off[k] = true; });
+    if (day(s.lastBackup)) out.lastBackup = s.lastBackup;
+    if (s.hideInstall === true) out.hideInstall = true;
+    return out;
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -94,7 +168,7 @@
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
   }
-  function artClass(w) { return w.plOnly ? 'pl' : w.article; }
+  function artClass(w) { return w.plOnly ? 'pl' : /^(der|die|das)$/.test(w.article) ? w.article : ''; }
   function deHtml(w) {
     return (w.article ? '<b class="' + artClass(w) + '">' + esc(w.article) + '</b> ' : '') + esc(w.de);
   }
@@ -474,7 +548,7 @@
       '<div class="greet" lang="de">' + greeting() + '</div>' +
       '<p>' + (studied ? 'Продолжим? Пациенты ждут.' : 'Начнём учить язык для работы?') + '</p>' +
       '<div class="hero rise">' + HERO_ART +
-        '<button class="lvl" data-act="open-settings">' + (lvl ? '<b>' + lvl + '</b>Ваш уровень' : '<b>' + LEVEL_SPAN + '</b>Все уровни') + I.chevron + '</button>' +
+        '<button class="lvl" data-act="open-settings">' + (lvl ? '<b>' + esc(lvl) + '</b>Ваш уровень' : '<b>' + LEVEL_SPAN + '</b>Все уровни') + I.chevron + '</button>' +
         hero + '</div>' +
       '<button class="panel prog" data-act="tab" data-arg="stats" style="text-align:left;width:100%">' +
         '<div><div class="small muted" style="font-size:15px;color:var(--ink);font-weight:600">Ваш прогресс</div>' +
