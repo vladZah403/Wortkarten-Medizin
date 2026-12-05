@@ -5,6 +5,7 @@ For every card in js/data.js it writes up to four MP3 files:
     audio/<id>.ex.mp3    the example sentence
     audio/<id>.al.mp3    a term pair: the plain word for the patient ("der Tropf")
     audio/<id>.alex.mp3  a term pair: the sentence for the patient
+    audio/n_<id>.mp3     numbers by ear: a value read aloud ("Der Blutdruck ist 135 zu 85.")
 Only new or changed texts are recorded again (tools/audio-texts.json keeps what
 each file says). After a re-recording change AUDIO in sw.js so phones fetch it again.
 
@@ -36,16 +37,43 @@ AUDIO = os.path.join(ROOT, "audio")
 TEXTS = os.path.join(ROOT, "tools", "audio-texts.json")
 DEFAULT_VOICE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "wortkarten-tts", "voices", "de_DE-thorsten-high.onnx")
 
+# cards, then the numbers-by-ear tasks (n_…: one file, read as "say" when given)
 DUMP = (
-    "const {WORDS}=require('./js/data.js');"
+    "const {WORDS,NUMBERS}=require('./js/data.js');"
     "process.stdout.write(JSON.stringify(WORDS.map(w=>({id:w.id,"
-    "word:(w.article?w.article+' ':'')+w.de,ex:w.exDe||'',al:w.alltag||'',alex:w.alEx||''}))));"
+    "word:(w.article?w.article+' ':'')+w.de,ex:w.exDe||'',al:w.alltag||'',alex:w.alEx||''}))"
+    ".concat((NUMBERS||[]).map(n=>({id:n.id,word:n.say||n.de,ex:'',al:'',alex:''})))));"
 )
 
 # abbreviations read letter by letter or in full
 SAY = (("EKG", "E K G"), ("MRT", "M R T"), ("CT", "C T"), ("ÖGK", "Ö G K"), ("BMI", "B M I"), ("COPD", "C O P D"),
        ("i.v.", "intravenös"), ("i.m.", "intramuskulär"), ("s.c.", "subkutan"), ("z. B.", "zum Beispiel"),
        ("bzw.", "beziehungsweise"), ("ca.", "circa"))
+
+
+ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",
+        "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"]
+TENS = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"]
+
+
+def number_words(n):
+    """A number as one German word: 85 -> fünfundachtzig, 1956 -> neunzehnhundertsechsundfünfzig.
+    The voice reads digits too, but sometimes with a pause inside ("fünf und achtzig")."""
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        t, o = divmod(n, 10)
+        return (("ein" if o == 1 else ONES[o]) + "und" if o else "") + TENS[t]
+    if 1100 <= n <= 1999:  # a year
+        h, r = divmod(n, 100)
+        return ONES[h] + "hundert" + (number_words(r) if r else "")
+    if n < 1000:
+        h, r = divmod(n, 100)
+        return ("" if h == 1 else ONES[h]) + "hundert" + (number_words(r) if r else "")
+    if n < 1000000:
+        t, r = divmod(n, 1000)
+        return ("" if t == 1 else number_words(t)) + "tausend" + (number_words(r) if r else "")
+    return str(n)
 
 
 def spoken(text):
@@ -59,6 +87,7 @@ def spoken(text):
     text = re.sub(r"\b112\b", "eins eins zwei", text)
     text = text.replace("…", "")
     text = re.sub(r"\b(\d{1,2}):(\d{2}) Uhr\b", r"\1 Uhr \2", text)
+    text = re.sub(r"\b\d{1,6}\b", lambda m: number_words(int(m.group())), text)
     return text
 
 

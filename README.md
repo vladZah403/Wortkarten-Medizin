@@ -28,6 +28,12 @@ A web app (PWA): no server, no account, no App Store, works offline.
   with a sentence for the patient
 - **Pain scale** 0–10 with colours: the question, the patient's answers and
   the kinds of pain
+- **Phrasebook**: every phrase for patients, searchable; a tap shows it big
+  on the screen and plays it, and it can be turned upside down for a patient
+  across the table
+- **Numbers by ear**: blood pressure, pulse, temperature, saturation, blood
+  sugar, times (with Austrian *dreiviertel neun*), room numbers and dates of
+  birth (*Jänner*, *Feber*) are read aloud and typed on a big keypad
 - Tests, an articles drill, writing, gap filling and listening, as in
   Wortkarten
 - Recorded pronunciation (a neural voice, Piper TTS) of every card, example
@@ -83,7 +89,7 @@ iPhone size).
 | `js/body.js` | the SVG body diagram and its spots |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline work and the Home Screen icon |
 | `img/` | Servier Medical Art pictures (WebP) |
-| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3` |
+| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3`; `n_<id>.mp3` for numbers by ear |
 | `tools/make_audio.py` | records new or changed cards (setup in the file) |
 
 ### Card lines in `js/data.js`
@@ -93,6 +99,9 @@ words      level|kind|word|plural|Russian|example DE|example RU|Austrian variant
 situation  level|s|phrase|Russian|situation DE|situation RU|wrong 1|why|wrong 2|why|extra
 term pair  level|t|term|plain word|Russian|example|its Russian|patient sentence|its Russian|extra
 ```
+
+Numbers by ear (`NUMBERS_RAW`): `kind|what is said|answer|Russian|how to read it|note`;
+answer variants are split by `;` (`2:30;14:30`).
 
 `extra` is `key=value;…`: `zone` (a spot of `js/body.js`), `img` (a picture
 in `img/`), `scale` (pain-scale answer, e.g. `7-8`; `q` for the question),

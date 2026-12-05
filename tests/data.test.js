@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { TOPICS, WORDS, IMAGES } = require('../js/data.js');
+const { TOPICS, WORDS, IMAGES, NUMBERS } = require('../js/data.js');
 const BODY = require('../js/body.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -123,4 +123,25 @@ test('the pain scale covers 0 to 10 once', () => {
     for (let n = a; n <= (b === undefined ? a : b); n++) hits[n]++;
   }
   assert.deepEqual(hits, new Array(11).fill(1));
+});
+
+test('numbers by ear: known kinds, answers in digits, a recording each', () => {
+  const kinds = new Set(['rr', 'puls', 'temp', 'spo2', 'bz', 'af', 'zeit', 'nummer', 'gewicht', 'groesse', 'datum']);
+  const ids = new Set();
+  assert.ok(NUMBERS.length >= 50);
+  for (const n of NUMBERS) {
+    assert.ok(!ids.has(n.id), 'unique ' + n.id);
+    ids.add(n.id);
+    assert.ok(kinds.has(n.kind), n.id + ': kind ' + n.kind);
+    assert.ok(n.de && n.ru, n.id + ': text and translation');
+    for (const a of n.answer.split(';')) assert.match(a, /^\d+([\/,:.]\d+)*$/, n.id + ': answer ' + a);
+    assert.ok(!DU.test(n.de) && !DOSE.test(n.de), n.id + ': ' + n.de);
+    // what is written holds the answer's numbers, unless the text says them in words (times)
+    if (!/halb|Viertel|viertel/.test(n.de)) {
+      // a time without minutes; a date has its month in words
+      const nums = n.answer.split(';')[0].match(/\d+/g).filter((d, i) => d !== '00' && !(n.kind === 'datum' && i === 1));
+      for (const d of nums) assert.ok(n.de.includes(d) || n.de.includes(String(+d)), n.id + ': ' + d);
+    }
+    assert.ok(fs.existsSync(path.join(ROOT, 'audio', n.id + '.mp3')), n.id + ': no recording');
+  }
 });

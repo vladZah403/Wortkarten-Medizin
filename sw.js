@@ -3,7 +3,7 @@
    version shows up on the next launch. Change VERSION to force a clean update. */
 var VERSION = 'wortkarten-medizin-1.0.0';
 // recordings and pictures live in their own cache and survive app updates; change it after re-recording
-var AUDIO = 'wortkarten-medizin-media-1';
+var AUDIO = 'wortkarten-medizin-media-2';
 var FILES = [
   './',
   'index.html',

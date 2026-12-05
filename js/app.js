@@ -50,6 +50,11 @@
   // the pain scale: patient answers for the numbers (scale=7-8) and the kinds of pain (pain=1)
   var PAIN = DATA.WORDS.filter(function (w) { return w.scale; });
   var PAIN_KINDS = DATA.WORDS.filter(function (w) { return w.pain; });
+  // numbers by ear: recorded values, not cards (no schedule)
+  var NUMS = {};
+  (DATA.NUMBERS || []).forEach(function (n) { n.article = ''; n.rec = true; NUMS[n.id] = n; });
+  /** A card or a numbers task by id. */
+  function item(id) { return BY[id] || NUMS[id]; }
   function rebuild() {
     WORDS = DATA.WORDS.map(function (w) { return Object.assign({}, w, S.edits[w.id] || {}); })
       .concat(S.custom.map(function (c) { return Object.assign({ custom: true }, c); }));
@@ -143,6 +148,8 @@
     chat: svg(22, '<path d="M4 5h16v11H9l-5 4z"/>'),
     phrase: svg(22, '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
     swap: svg(22, '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+    numbers: svg(22, '<path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16"/>'),
+    backspace: svg(26, '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>'),
     pain: svg(22, '<path d="M3 18h18M5 18v-3M9 18v-6M13 18V9M17 18V6"/>'),
     info: svg(18, '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>', 2.2)
   };
@@ -231,7 +238,7 @@
     play: function (w, part) {
       if (!w) return;
       var text = Speech.text(w, part), base = BASE[w.id];
-      var recorded = base && !w.custom && Speech.text(base, part) === text;
+      var recorded = (w.rec && !part) || (base && !w.custom && Speech.text(base, part) === text);
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!text) return;
       if (!recorded || !AC || !window.fetch) return Speech.say(text);
@@ -275,6 +282,7 @@
       var urls = [];
       ids.forEach(function (id) {
         var b = BASE[id];
+        if (NUMS[id]) urls.push('audio/' + id + '.mp3');
         if (!b) return;
         urls.push('audio/' + id + '.mp3');
         if (b.exDe) urls.push('audio/' + id + '.ex.mp3');
@@ -431,6 +439,7 @@
     if (has(isSituation)) tiles.push(quickTile('start-situation', '', 'blue', I.chat, 'Ситуация', 'Что сказать пациенту'));
     if (has(isTerm)) tiles.push(quickTile('start-term', '', 'indigo', I.swap, 'Термины', 'Врач ↔ пациент'));
     if (PAIN.length) tiles.push(quickTile('open-pain', '', 'red', I.pain, 'Шкала боли', '0–10 и вид боли'));
+    tiles.push(quickTile('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, время'));
     tiles.push(quickTile('start-listen', '', 'purple', I.headphones, 'Аудирование', 'Слушайте'));
     tiles.push(quickTile('start-quiz', 'ru-de', 'green', I.test, 'Тест', '10 вопросов'));
     if (tiles.length % 2) tiles.push(quickTile('start-articles', '', 'orange', I.articles, 'Артикли', 'der die das'));
@@ -498,7 +507,8 @@
       (has(isPic) ? row('start-body', '', 'teal', I.body, 'Картинка → слово', 'Схема тела и картинки · 4 варианта') : '') +
       (has(isSituation) ? row('start-situation', '', 'blue', I.chat, 'Ситуация → фраза', 'Что сказать пациенту · 3 варианта') : '') +
       (has(isTerm) ? row('start-term', '', 'indigo', I.swap, 'Термин ↔ простыми словами', 'Как говорят врачи и как понятно пациенту') : '') +
-      (PAIN.length ? row('open-pain', '', 'red', I.pain, 'Шкала боли', 'Вопрос, ответы 0–10 и вид боли') : '');
+      (PAIN.length ? row('open-pain', '', 'red', I.pain, 'Шкала боли', 'Вопрос, ответы 0–10 и вид боли') : '') +
+      (Object.keys(NUMS).length ? row('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, пульс, время, даты · наберите цифрами') : '');
     return '<h1>Тренировка</h1>' +
       '<p class="muted" style="margin:-8px 0 0;font-size:15px">Ответы в тестах тоже двигают повторения: верно — карточка отложится, ошибка — вернётся.</p>' +
       '<div class="sec-head"><h2>Каждый день</h2></div>' +
@@ -1529,9 +1539,9 @@
     sess.lastAt = now;
   }
 
-  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1 };
+  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1, numbers: 1 };
   var MODE_NAME = { cards: 'Карточки', 'quiz-ru': 'Перевод → немецкий', 'quiz-de': 'Немецкий → перевод', articles: 'Артикли', write: 'Напиши слово', cloze: 'Пропуски', listen: 'Аудирование',
-    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто' };
+    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто', numbers: 'Цифры на слух' };
 
   /** A base word whose recording still matches it (not edited, not own). */
   function recorded(w) {
@@ -1627,7 +1637,7 @@
     sess.typed = '';
     render();
     var it = sess.items[sess.i];
-    if (sess.mode === 'listen') { Speech.play(BY[it.id]); return; }
+    if (sess.mode === 'listen' || sess.mode === 'numbers') { Speech.play(item(it.id)); return; }
     if (sess.mode === 'write') { focusTyped(); return; }
     if (!S.settings.autoSpeak) return;
     if ((sess.mode === 'cards' && it.dir === 'de-ru') || sess.mode === 'quiz-de') Speech.play(BY[it.id]);
@@ -1672,7 +1682,7 @@
   function sessionScreen() {
     if (sess.done) return summaryScreen();
     var f = { cards: cardScreen, articles: articlesScreen, write: writeScreen, cloze: clozeScreen, listen: listenScreen,
-      body: bodyScreen, situation: situationScreen, term: termScreen }[sess.mode] || quizScreen;
+      body: bodyScreen, situation: situationScreen, term: termScreen, numbers: numbersScreen }[sess.mode] || quizScreen;
     return f();
   }
 
@@ -1938,6 +1948,88 @@
       '<div class="foot">' + foot + '</div></div>';
   }
 
+  // ---- numbers by ear: a recorded value, typed in digits on a big keypad
+
+  // name, the separator key, the format under the field
+  var NUM_KIND = {
+    rr: ['Давление', '/', 'верхнее / нижнее'], puls: ['Пульс', '', 'ударов в минуту'], temp: ['Температура', ',', 'градусы, через запятую'],
+    spo2: ['Сатурация', '', 'проценты'], bz: ['Сахар в крови', '', 'мг/дл'], af: ['Частота дыхания', '', 'вдохов в минуту'],
+    zeit: ['Время', ':', 'часы : минуты'], nummer: ['Номер', '', 'цифрами'], gewicht: ['Вес', ',', 'килограммы'],
+    groesse: ['Рост', ',', 'метры, через запятую'], datum: ['Дата рождения', '.', 'день . месяц . год']
+  };
+
+  function startNumbers(list) {
+    var all = Object.keys(NUMS).map(function (id) { return NUMS[id]; });
+    if (!all.length) { toast('Нет записей с цифрами'); return; }
+    list = list && list.length ? list : SRS.shuffle(all).slice(0, 10);
+    sess = newSession('numbers', list.map(function (n) { return { id: n.id }; }));
+    show();
+  }
+
+  /** The numbers in a text: "7:30" and "07.30" are the same; a time without minutes is :00. */
+  function numGroups(s, time) {
+    var g = (String(s).match(/\d+/g) || []).map(Number);
+    if (time && g.length === 1) g.push(0);
+    return g.join('.');
+  }
+  function numRight(n, typed) {
+    var t = numGroups(typed, n.kind === 'zeit');
+    return n.answer.split(';').some(function (a) { return numGroups(a, n.kind === 'zeit') === t; });
+  }
+
+  function numbersScreen() {
+    var it = sess.items[sess.i], n = NUMS[it.id], k = NUM_KIND[n.kind] || ['Число', '', 'цифрами'], done = sess.answered != null;
+    var typed = sess.typed || '';
+    var pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', k[1], '0', 'del'].map(function (key) {
+      if (!key) return '<span></span>';
+      var del = key === 'del';
+      return '<button class="num-key' + (del ? ' del' : /\d/.test(key) ? '' : ' sep') + '" data-act="num-key" data-arg="' + key + '" aria-label="' + (del ? 'Стереть' : key) + '">' + (del ? I.backspace : key) + '</button>';
+    }).join('');
+    var foot = '';
+    if (done) {
+      var right = sess.answered;
+      foot = '<div class="feedback ' + (right ? 'ok' : 'bad') + '">' + (right ? OK_ICON : BAD_ICON) +
+        '<span>' + (right ? 'Верно!' : 'Неверно. Правильно: ' + esc(n.answer.split(';').join(' или '))) +
+        '<span lang="de" style="display:block;margin-top:6px;color:var(--ink)">' + esc(n.de) + '</span>' +
+        '<span class="muted" style="display:block;font-weight:500">' + esc(n.ru) + '</span>' +
+        (n.note ? '<span style="display:block;margin-top:6px;color:var(--accent)">' + esc(n.note) + '</span>' : '') + '</span>' +
+        '<button class="sp" data-act="say" aria-label="Прослушать ещё раз" style="margin:-8px 0 0 auto">' + I.speakerSm + '</button></div>' + nextBtn();
+    }
+    return '<div class="train can-scroll">' + sHead('Задание') +
+      '<div class="num-prompt enter"><button class="play-mid" data-act="say" aria-label="Прослушать ещё раз">' + I.speaker + '</button>' +
+        '<div style="min-width:0"><div class="num-kind">' + k[0] + '</div><div class="small muted">Послушайте и наберите цифрами</div></div></div>' +
+      '<div class="num-field' + (done ? (sess.answered ? ' ok' : ' bad') : '') + '" aria-live="polite">' + (typed ? esc(typed) : '<span class="ph">' + esc(k[2]) + '</span>') + '</div>' +
+      (done ? '<div class="foot">' + foot + '</div>'
+        : '<div class="numpad">' + pad + '</div><button class="btn btn-primary" data-act="num-check">Проверить</button>') +
+    '</div>';
+  }
+
+  function numKey(key) {
+    if (!sess || sess.mode !== 'numbers' || sess.answered != null) return;
+    var t = sess.typed || '';
+    if (key === 'del') t = t.slice(0, -1);
+    else if (t.length < 12) t += key;
+    sess.typed = t;
+    render();
+  }
+
+  function checkNumber() {
+    if (!sess || sess.mode !== 'numbers' || sess.answered != null) return;
+    var it = sess.items[sess.i], n = NUMS[it.id];
+    if (!/\d/.test(sess.typed || '')) { toast('Наберите число'); return; }
+    var right = numRight(n, sess.typed);
+    sess.answered = right;
+    tick();
+    if (!it.again) {
+      var rec = dayRec();
+      rec.listen = (rec.listen || 0) + 1;
+      noteResult(n, right);
+      if (!right) sess.items.push({ id: n.id, again: true }); // once more at the end
+    }
+    save();
+    render();
+  }
+
   function articlesScreen() {
     var it = sess.items[sess.i], w = BY[it.id];
     var done = sess.answered != null, right = sess.answered === w.article;
@@ -1999,7 +2091,7 @@
     var titles = { cards: 'Занятие завершено', articles: 'Артикли — готово' };
     var title = sess.practice ? 'Тренировка завершена' : titles[sess.mode] || 'Тест завершён';
     var mist = r.wrong.map(function (id) {
-      var w = BY[id];
+      var w = item(id);
       return w ? '<span><span lang="de">' + deHtml(w) + '</span> <span class="muted">— ' + esc(w.ru) + '</span></span>' : '';
     }).join('');
     var C = 2 * Math.PI * 56;
@@ -2026,7 +2118,7 @@
   }
 
   function repeatMistakes() {
-    var words = sess.res.wrong.map(function (id) { return BY[id]; }).filter(Boolean);
+    var words = sess.res.wrong.map(item).filter(Boolean);
     var mode = sess.mode;
     if (mode === 'cards') {
       sess = newSession('cards', words.map(function (w) { return { id: w.id, kind: 'practice', dir: dirFor() }; }), true);
@@ -2038,6 +2130,7 @@
     else if (mode === 'body') startBody(words);
     else if (mode === 'situation') startSituation(words);
     else if (mode === 'term') startTerm(words);
+    else if (mode === 'numbers') startNumbers(words);
     else startQuiz(mode === 'quiz-ru' ? 'ru-de' : 'de-ru', words);
   }
 
@@ -2227,7 +2320,10 @@
     quit: function () { var n = sess.res.answers; sess = null; render(); if (n) toast('Прогресс сохранён'); },
     flip: flip,
     grade: gradeCard,
-    say: function (arg) { Speech.play(BY[arg] || (sess && BY[sess.items[sess.i].id])); },
+    say: function (arg) { Speech.play(BY[arg] || (sess && item(sess.items[sess.i].id))); },
+    'start-numbers': function () { startNumbers(); },
+    'num-key': numKey,
+    'num-check': checkNumber,
     'say-ex': function (arg) { Speech.play(BY[arg] || (sess && BY[sess.items[sess.i].id]), 'ex'); },
     back: function () { ui.pages.pop(); render(); },
     'dict-topic': function (arg) { ui.dict.topic = arg; render(); },
@@ -2309,6 +2405,11 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (sess && sess.mode === 'numbers' && !sess.done && !(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) { // a computer keyboard on the keypad
+      if (sess.answered == null && /^[0-9\/,.:]$/.test(e.key)) { numKey(e.key); e.preventDefault(); return; }
+      if (sess.answered == null && e.key === 'Backspace') { numKey('del'); e.preventDefault(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); if (sess.answered == null) checkNumber(); else next(); return; }
+    }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.target.id === 'typed' && e.key === 'Enter') {
       e.preventDefault();

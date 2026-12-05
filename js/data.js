@@ -622,7 +622,77 @@
     notfallkoffer: { src: 'https://smart.servier.com/wp-content/uploads/2025/06/Emergency-kit.png', title: 'Emergency kit' }
   };
 
-  var api = { TOPICS: DECKS, WORDS: build(), IMAGES: IMAGES, slug: slug, idOf: idOf };
+  /* Numbers by ear: a value is read aloud and typed in digits.
+     kind|what is said|answer (variants split by ";")|Russian|how to read it, if not as written|a note
+     kinds: rr, puls, temp, spo2, bz, af, zeit, nummer, gewicht, groesse, datum */
+  var NUMBERS_RAW = [
+    "rr|Der Blutdruck ist 135 zu 85.|135/85|Давление 135 на 85.",
+    "rr|Der Blutdruck ist 160 zu 95, ich informiere den Arzt.|160/95|Давление 160 на 95, я сообщу врачу.",
+    "rr|Der Blutdruck liegt bei 110 zu 70.|110/70|Давление около 110 на 70.",
+    "rr|Der Blutdruck war heute früh 128 zu 76.|128/76|Сегодня утром давление было 128 на 76.",
+    "rr|Sie hat einen Blutdruck von 95 zu 60.|95/60|У неё давление 95 на 60.",
+    "rr|Der Blutdruck ist auf 180 zu 100 gestiegen.|180/100|Давление поднялось до 180 на 100.",
+    "rr|Der Blutdruck ist 122 zu 82.|122/82|Давление 122 на 82.",
+    "rr|Der Blutdruck ist 140 zu 88.|140/88|Давление 140 на 88.",
+    "puls|Der Puls ist 92.|92|Пульс 92.",
+    "puls|Der Puls liegt bei 58.|58|Пульс около 58.",
+    "puls|Der Puls ist 104 und unregelmäßig.|104|Пульс 104, неритмичный.",
+    "puls|Sein Puls ist 76.|76|Его пульс 76.",
+    "puls|Der Puls ist auf 120 gestiegen.|120|Пульс поднялся до 120.",
+    "puls|Der Puls ist 67.|67|Пульс 67.",
+    "temp|Die Temperatur ist 38,4 Grad.|38,4|Температура 38,4 градуса.",
+    "temp|Sie hat 39,2 Grad Fieber.|39,2|У неё температура 39,2.",
+    "temp|Die Temperatur ist 36,8 Grad.|36,8|Температура 36,8 градуса.",
+    "temp|Die Temperatur ist mit 37,5 Grad leicht erhöht.|37,5|Температура немного повышена: 37,5 градуса.",
+    "temp|Er hat nur 35,9 Grad.|35,9|У него всего 35,9 градуса.",
+    "temp|Die Temperatur ist auf 40,1 Grad gestiegen.|40,1|Температура поднялась до 40,1 градуса.",
+    "spo2|Die Sättigung ist 94 Prozent.|94|Сатурация 94 процента.",
+    "spo2|Die Sauerstoffsättigung liegt bei 88 Prozent.|88|Насыщение кислородом около 88 процентов.",
+    "spo2|Die Sättigung ist 97 Prozent.|97|Сатурация 97 процентов.",
+    "spo2|Die Sättigung ist auf 91 Prozent gefallen.|91|Сатурация упала до 91 процента.",
+    "bz|Der Blutzucker ist 186.|186|Сахар в крови 186.",
+    "bz|Der Blutzucker ist nur 64.|64|Сахар в крови всего 64.",
+    "bz|Der Blutzucker vor dem Essen ist 112.|112|Сахар в крови перед едой 112.",
+    "bz|Der Blutzucker ist 243.|243|Сахар в крови 243.",
+    "bz|Der Nüchternblutzucker ist 98.|98|Сахар натощак 98.",
+    "af|Die Atemfrequenz ist 22 pro Minute.|22|Частота дыхания 22 в минуту.",
+    "af|Er atmet 16 Mal pro Minute.|16|Он делает 16 вдохов в минуту.",
+    "af|Die Atemfrequenz ist 28, die Patientin ist kurzatmig.|28|Частота дыхания 28, у пациентки одышка.",
+    "zeit|Die Visite ist um halb drei.|2:30;14:30|Обход в половине третьего.||halb drei = 2:30: половина до трёх",
+    "zeit|Das Frühstück kommt um Viertel nach sieben.|7:15;19:15|Завтрак будет в четверть восьмого.",
+    "zeit|Die Operation beginnt um dreiviertel neun.|8:45;20:45|Операция начинается без четверти девять.||dreiviertel neun = 8:45, так говорят в Австрии",
+    "zeit|Die Übergabe ist um Viertel vor zwei.|1:45;13:45|Передача смены без четверти два.",
+    "zeit|Der Nachtdienst beginnt um 19 Uhr.|19:00|Ночная смена начинается в 19 часов.",
+    "zeit|Der Termin ist um 10 Uhr 20.|10:20|Приём в 10:20.",
+    "zeit|Kommen Sie bitte um halb acht nüchtern.|7:30;19:30|Приходите, пожалуйста, в половине восьмого натощак.||nüchtern = натощак",
+    "zeit|Die Besuchszeit endet um 20 Uhr.|20:00|Время посещений заканчивается в 20 часов.",
+    "zeit|Die Infusion läuft bis Viertel nach elf.|11:15;23:15|Капельница идёт до четверти двенадцатого.",
+    "zeit|Um viertel zwölf kommt das Mittagessen.|11:15;23:15|В четверть двенадцатого будет обед.||viertel zwölf = 11:15, так говорят в Австрии",
+    "nummer|Der Patient liegt in Zimmer 214.|214|Пациент лежит в палате 214.",
+    "nummer|Bitte gehen Sie in Zimmer 307.|307|Пожалуйста, пройдите в палату 307.",
+    "nummer|Die Durchwahl der Station ist 4718.|4718|Добавочный номер отделения 4718.|Die Durchwahl der Station ist vier, sieben, eins, acht.",
+    "nummer|Die Rettung erreichen Sie unter 144.|144|Скорую помощь можно вызвать по номеру 144.",
+    "nummer|Die Gesundheitshotline hat die Nummer 1450.|1450|У горячей линии здоровья номер 1450.",
+    "nummer|Frau Gruber liegt im Bett 3.|3|Госпожа Грубер лежит на кровати 3.",
+    "gewicht|Sie wiegt 68 Kilo.|68|Она весит 68 килограммов.",
+    "gewicht|Er hat 4 Kilo abgenommen.|4|Он похудел на 4 килограмма.",
+    "gewicht|Das Gewicht ist 82,5 Kilo.|82,5|Вес 82,5 килограмма.",
+    "groesse|Er ist 1,82 Meter groß.|1,82|Его рост 1,82 метра.|Er ist ein Meter zweiundachtzig groß.",
+    "groesse|Sie ist 1,65 Meter groß.|1,65|Её рост 1,65 метра.|Sie ist eins fünfundsechzig groß.",
+    "datum|Ich bin am 14. März 1956 geboren.|14.3.1956|Я родилась 14 марта 1956 года.|Ich bin am vierzehnten März neunzehnhundertsechsundfünfzig geboren.",
+    "datum|Geboren bin ich am 3. Jänner 1948.|3.1.1948|Я родился 3 января 1948 года.|Geboren bin ich am dritten Jänner neunzehnhundertachtundvierzig.|Jänner = Januar, так говорят в Австрии",
+    "datum|Mein Geburtsdatum ist der 27. Juli 1971.|27.7.1971|Моя дата рождения 27 июля 1971 года.|Mein Geburtsdatum ist der siebenundzwanzigste Juli neunzehnhunderteinundsiebzig.",
+    "datum|Ich bin am 9. Feber 1939 geboren.|9.2.1939|Я родилась 9 февраля 1939 года.|Ich bin am neunten Feber neunzehnhundertneununddreißig geboren.|Feber = Februar, так говорят в Австрии"
+  ];
+
+  function buildNumbers() {
+    return NUMBERS_RAW.map(function (line) {
+      var f = line.split('|');
+      return { id: idOf(f[1]).replace(/^m_/, 'n_'), kind: f[0], de: f[1], answer: f[2], ru: f[3], say: f[4] || '', note: f[5] || '' };
+    });
+  }
+
+  var api = { TOPICS: DECKS, WORDS: build(), IMAGES: IMAGES, NUMBERS: buildNumbers(), slug: slug, idOf: idOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WK_DATA = api;
 })(this);
