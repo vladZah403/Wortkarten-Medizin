@@ -6,7 +6,7 @@
 
   var SRS = window.SRS, DATA = window.WK_DATA, BODY = window.WK_BODY || null;
   var IMAGES = DATA.IMAGES || {};
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var KEY = 'wortkarten-medizin.v1';
   var DEFAULTS = { newPerDay: 8, reviewLimit: 100, autoSpeak: false, level: 'all', direction: 'de-ru', showAT: true, theme: 'light' };
   var TOPIC = {};
