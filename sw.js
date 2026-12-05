@@ -1,7 +1,7 @@
 /* Wortkarten Medizin service worker: the app works offline after the first visit.
    Files come from the cache at once and are refreshed in the background, so a new
    version shows up on the next launch. Change VERSION to force a clean update. */
-var VERSION = 'wortkarten-medizin-1.0.0';
+var VERSION = 'wortkarten-medizin-1.1.0';
 // recordings and pictures live in their own cache and survive app updates; change it after re-recording
 var AUDIO = 'wortkarten-medizin-media-2';
 var FILES = [
