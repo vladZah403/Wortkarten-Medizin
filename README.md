@@ -31,6 +31,10 @@ A web app (PWA): no server, no account, no App Store, works offline.
 - **Abbreviations**: RR, BZ, SpO2, i.v., p.o., b.B., ZVK, PEG, Z.n., V.a., o.B.,
   DGKP, PFA, NAW and more, recorded the way they are said on the ward and
   written out
+- **Dialogues**: six conversations step by step (admission, a morning on the
+  ward, taking blood, abdominal pain in the emergency room, a fall,
+  discharge); the patient's lines are recorded, your turns are situation
+  cards with the right phrase and two wrong ones
 - **Phrasebook**: every phrase for patients, searchable; a tap shows it big
   on the screen and plays it, and it can be turned upside down for a patient
   across the table
@@ -92,7 +96,7 @@ iPhone size).
 | `js/body.js` | the SVG body diagram and its spots |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline work and the Home Screen icon |
 | `img/` | Servier Medical Art pictures (WebP) |
-| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3`; `n_<id>.mp3` for numbers by ear |
+| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3`; `n_<id>.mp3` for numbers by ear, `d_<id>.mp3` for the patients in the dialogues |
 | `tools/make_audio.py` | records new or changed cards (setup in the file) |
 
 ### Card lines in `js/data.js`
@@ -103,6 +107,9 @@ situation  level|s|phrase|Russian|situation DE|situation RU|wrong 1|why|wrong 2|
 term pair  level|t|term|plain word|Russian|example|its Russian|patient sentence|its Russian|extra
 short      level|k|abbreviation|written out|Russian|example DE|example RU|extra
 ```
+
+Dialogues (`DIALOGS_RAW`): lines `P|patient German|Russian|how to read it` and
+`S|the phrase of a situation card|what happens (DE)|(RU)`.
 
 Numbers by ear (`NUMBERS_RAW`): `kind|what is said|answer|Russian|how to read it|note`;
 answer variants are split by `;` (`2:30;14:30`).

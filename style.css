@@ -562,3 +562,15 @@ a { color: var(--accent-ink); }
 .num-key:active { background: var(--card-2); }
 .num-key.sep { color: var(--accent); font-weight: 800; font-size: 30px; }
 .num-key.del { color: var(--muted); }
+
+/* dialogues: the conversation as chat bubbles, the patient left, you right */
+.dlg { display: flex; flex-direction: column; gap: 10px; flex: none; }
+.dlg-row { display: flex; align-items: flex-end; gap: 8px; }
+.dlg-row.me { flex-direction: row-reverse; }
+.dlg-b { max-width: 80%; padding: 10px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); min-width: 0; }
+.dlg-row.pat .dlg-b { border-bottom-left-radius: 6px; }
+.dlg-row.me .dlg-b { background: var(--accent-soft); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+.dlg-de { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.dlg-ru { font-size: 13.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.sit-tr.dark { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.sit-tr.dark.on { background: var(--accent); color: #FFFFFF; }

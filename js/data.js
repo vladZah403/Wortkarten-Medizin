@@ -183,7 +183,8 @@
       "B2|s|Sind Sie gegen Tetanus geimpft?|У вас есть прививка от столбняка?|Ein Patient hat sich an einem rostigen Nagel verletzt. Fragen Sie nach der Tetanusimpfung.|Пациент поранил руку ржавым гвоздём. Узнайте, есть ли у него прививка от столбняка.|Sind Sie gegen Tetanus allergisch?|спрашивает об аллергии, а не о прививке|Bist du gegen Tetanus geimpft?|на «ты»",
       "B1|s|Haben Sie sich den Kopf angeschlagen?|Вы ударились головой?|Ein Patient ist gestürzt. Fragen Sie, ob er mit dem Kopf aufgeschlagen ist.|Пациент упал. Узнайте, не ударился ли он головой.|Haben Sie sich die Haare geschnitten?|спрашивает про стрижку|Hast du dir den Kopf angeschlagen?|на «ты»",
       "B1|s|Leben Sie allein?|Вы живёте один (одна)?|Vor der Entlassung: Fragen Sie, ob jemand zu Hause helfen kann.|Перед выпиской узнайте, кто может помочь пациенту дома.|Leben Sie in Wien?|спрашивает о городе, а не о том, кто живёт рядом|Lebst du allein?|на «ты»",
-      "B2|s|Wen sollen wir im Notfall anrufen?|Кому нам позвонить в экстренном случае?|Bei der Aufnahme brauchen Sie die Telefonnummer eines Angehörigen für den Notfall.|При поступлении узнайте контакт родственника на случай экстренной ситуации.|Wann sollen wir im Notfall anrufen?|спрашивает «когда», а не «кому»|Wen soll ich im Notfall für dich anrufen?|на «ты»"
+      "B2|s|Wen sollen wir im Notfall anrufen?|Кому нам позвонить в экстренном случае?|Bei der Aufnahme brauchen Sie die Telefonnummer eines Angehörigen für den Notfall.|При поступлении узнайте контакт родственника на случай экстренной ситуации.|Wann sollen wir im Notfall anrufen?|спрашивает «когда», а не «кому»|Wen soll ich im Notfall für dich anrufen?|на «ты»",
+      "B1|s|Haben Sie gut geschlafen?|Вы хорошо спали?|Am Morgen kommen Sie ins Zimmer. Fragen Sie nach der Nacht.|Утром вы заходите в палату. Спросите про ночь.|Hast du gut geschlafen?|на «ты»|Haben Sie gut gegessen?|это вопрос о еде, а не о сне"
     ],
     untersuchung: [
       "B1|s|Bitte machen Sie den Oberkörper frei.|Пожалуйста, разденьтесь до пояса.|Vor dem Abhören der Lunge muss der Patient Hemd und Pullover ausziehen.|Перед осмотром лёгких пациенту нужно снять одежду сверху.|Mach bitte den Oberkörper frei.|на «ты»|Bitte machen Sie den Unterkörper frei.|раздеться снизу, а не до пояса",
@@ -346,7 +347,8 @@
       "B2|np|die Kompressionsstrümpfe||компрессионные чулки|Die Kompressionsstrümpfe ziehen wir morgens an.|Компрессионные чулки мы надеваем утром.||",
       "B1|n|der Infusionsbeutel|Infusionsbeutel|пакет для капельницы|Der Infusionsbeutel ist fast leer.|Пакет капельницы почти пуст.||img=infusionsbeutel",
       "B2|n|der Infusionsständer|Infusionsständer|штатив для капельницы|Den Infusionsständer können Sie beim Gehen mitnehmen.|Штатив для капельницы можно брать с собой, когда ходите.||img=infusionsstaender",
-      "B2|n|die Privatsphäre||личное пространство|Für Ihre Privatsphäre ziehe ich den Vorhang zu.|Чтобы вас никто не видел, я задёрну занавеску.||"
+      "B2|n|die Privatsphäre||личное пространство|Für Ihre Privatsphäre ziehe ich den Vorhang zu.|Чтобы вас никто не видел, я задёрну занавеску.||",
+      "B1|s|Brauchen Sie Hilfe beim Waschen?|Вам нужна помощь при умывании?|Die Patientin ist nach der Operation noch schwach. Bieten Sie Hilfe bei der Körperpflege an.|Пациентка после операции ещё слаба. Предложите помощь с гигиеной.|Wasch dich jetzt!|приказ на «ты»|Sie müssen sich allein waschen.|не предлагает помощь, а требует"
     ],
     station: [
       "B1|n|die Station|Stationen|отделение|Auf unserer Station arbeiten zwölf Pflegekräfte.|В нашем отделении работают двенадцать сотрудников по уходу.||",
@@ -388,7 +390,16 @@
       "B2|n|die Pflegeplanung|Pflegeplanungen|план ухода|In der Pflegeplanung stehen die Ziele.|В плане ухода записаны цели.||",
       "B2|n|die Rufbereitschaft||дежурство по вызову|Am Wochenende hat die Ärztin Rufbereitschaft.|В выходные у врача дежурство по вызову.||",
       "B1|p|Ich bin heute für Sie zuständig.||Сегодня я отвечаю за вас (ваша медсестра).||||",
-      "B1|p|Der Arzt kommt gleich zu Ihnen.||Врач сейчас к вам подойдёт.||||"
+      "B1|p|Der Arzt kommt gleich zu Ihnen.||Врач сейчас к вам подойдёт.||||",
+      "B1|s|Guten Tag, mein Name ist Anna, ich bin heute Ihre Pflegerin.|Здравствуйте, меня зовут Анна, сегодня я ваша медсестра.|Sie betreten das Zimmer eines neuen Patienten. Stellen Sie sich vor.|Вы входите в палату нового пациента. Представьтесь.|Hallo, ich bin die Anna. Was willst du?|на «ты» и грубо|Guten Tag, Sie sind heute meine Arbeit.|звучит обидно: «вы сегодня моя работа»",
+      "B1|s|Darf ich Ihren Namen und Ihr Geburtsdatum kontrollieren?|Можно я проверю ваше имя и дату рождения?|Vor einer Blutabnahme prüfen Sie, ob Sie den richtigen Patienten vor sich haben.|Перед забором крови вы проверяете, тот ли это пациент.|Wie alt bist du?|на «ты», и возраст не заменяет дату рождения|Zeigen Sie mir sofort Ihren Pass!|грубый приказ, паспорт здесь не нужен",
+      "B1|s|Das ist Ihr Bett, und hier ist die Klingel.|Вот ваша кровать, а вот кнопка вызова.|Ein neuer Patient kommt ins Zimmer. Zeigen Sie ihm das Bett und den Rufknopf.|Новый пациент заходит в палату. Покажите ему кровать и кнопку вызова.|Das ist dein Bett, klingel nicht so oft.|на «ты» и грубо|Hier ist die Klingel, aber benutzen Sie sie bitte nicht.|сбивает с толку: звонок нужен как раз для того, чтобы звать помощь",
+      "B1|s|Wenn Sie etwas brauchen, läuten Sie bitte.|Если вам что-то понадобится, пожалуйста, позвоните.|Sie verlassen das Zimmer. Sagen Sie der Patientin, wie sie Hilfe rufen kann.|Вы выходите из палаты. Скажите пациентке, как позвать помощь.|Wenn du was brauchst, schrei einfach.|на «ты», и кричать не нужно|Bitte rufen Sie uns nur im Notfall.|отпугивает: просить помощь можно всегда",
+      "B1|s|Morgen dürfen Sie nach Hause gehen.|Завтра вас выписывают домой.|Der Arzt hat die Entlassung für morgen geplant. Sagen Sie es dem Patienten.|Врач запланировал выписку на завтра. Скажите пациенту.|Morgen musst du raus.|на «ты» и грубо|Morgen schicken wir Sie weg.|звучит так, будто пациента выгоняют",
+      "B1|s|Hier ist Ihr Entlassungsbrief für den Hausarzt.|Вот ваша выписка для семейного врача.|Bei der Entlassung geben Sie dem Patienten den Arztbrief.|При выписке вы отдаёте пациенту выписку для врача.|Das ist dein Zettel.|на «ты», и «Zettel» звучит небрежно|Diesen Brief müssen Sie nicht beachten.|неверно: письмо важно для врача и пациента",
+      "B1|s|Bitte vereinbaren Sie einen Termin bei Ihrem Hausarzt.|Пожалуйста, запишитесь на приём к своему семейному врачу.|Nach der Entlassung soll der Patient zur Kontrolle zum Hausarzt.|После выписки пациент должен пойти на контроль к семейному врачу.|Geh mal zum Doktor.|на «ты» и слишком неопределённо|Sie brauchen keinen Arzt mehr.|неверно: контроль нужен",
+      "B1|s|Haben Sie alle Ihre Sachen?|У вас все ваши вещи с собой?|Vor dem Gehen: Fragen Sie, ob die Patientin nichts vergessen hat.|Перед уходом спросите, не забыла ли пациентка что-нибудь.|Hast du alles?|на «ты»|Ihre Sachen bleiben bei uns.|неверно и пугает: вещи пациента остаются у него",
+      "B1|s|Gute Besserung und alles Gute!|Скорейшего выздоровления и всего хорошего!|Der Patient verlässt das Spital. Verabschieden Sie sich freundlich.|Пациент уходит из больницы. Попрощайтесь дружелюбно.|Tschüss, bis zum nächsten Mal!|звучит так, будто вы ждёте, что он снова заболеет|Endlich gehen Sie!|грубо"
     ],
     notfall: [
       "B1|n|der Notfall|Notfälle|экстренный случай|Im Notfall drücken Sie den roten Knopf.|В экстренном случае нажмите красную кнопку.||",
@@ -732,7 +743,122 @@
     });
   }
 
-  var api = { TOPICS: DECKS, WORDS: build(), IMAGES: IMAGES, NUMBERS: buildNumbers(), slug: slug, idOf: idOf };
+  /* Dialogues: a conversation step by step. P = what the patient says (German|Russian|how to read
+     it aloud, if not as written), S = your turn: the phrase of a situation card|what happens (DE)|(RU).
+     The choices of a step are the card's right phrase and its two wrong variants. */
+  var DIALOGS_RAW = [
+    { id: 'aufnahme', de: 'Aufnahme auf der Station', ru: 'Поступление в отделение', about: 'Знакомство, проверка данных, аллергии, кнопка вызова', lines: [
+      "P|Grüß Gott. Ich soll heute hier aufgenommen werden.|Здравствуйте. Меня сегодня должны здесь положить.",
+      "S|Guten Tag, mein Name ist Anna, ich bin heute Ihre Pflegerin.|Ein neuer Patient steht an der Tür. Stellen Sie sich vor.|Новый пациент стоит у двери. Представьтесь.",
+      "P|Freut mich. Ich heiße Karl Huber.|Очень приятно. Меня зовут Карл Хубер.",
+      "S|Darf ich Ihren Namen und Ihr Geburtsdatum kontrollieren?|Für das Patientenarmband prüfen Sie Name und Geburtsdatum.|Для браслета пациента вы проверяете имя и дату рождения.",
+      "P|Karl Huber, geboren am 3. Jänner 1948.|Карл Хубер, родился 3 января 1948 года.|Karl Huber, geboren am dritten Jänner neunzehnhundertachtundvierzig.",
+      "S|Das ist Ihr Bett, und hier ist die Klingel.|Zeigen Sie Herrn Huber sein Bett und den Rufknopf.|Покажите господину Хуберу его кровать и кнопку вызова.",
+      "P|Danke. Das Zimmer ist schön hell.|Спасибо. Палата очень светлая.",
+      "S|Haben Sie Allergien?|Für die Aufnahme fragen Sie nach Allergien.|Для оформления вы спрашиваете об аллергиях.",
+      "P|Ja, gegen Penicillin.|Да, на пенициллин.",
+      "S|Nehmen Sie regelmäßig Medikamente?|Fragen Sie, ob Herr Huber jeden Tag Medikamente nimmt.|Спросите, принимает ли господин Хубер лекарства каждый день.",
+      "P|Ja, jeden Morgen eine Tablette für den Blutdruck.|Да, каждое утро таблетку от давления.",
+      "S|Wen sollen wir im Notfall anrufen?|Sie brauchen noch eine Kontaktperson.|Вам ещё нужно контактное лицо.",
+      "P|Meine Tochter. Ihre Nummer steht auf dem Zettel.|Мою дочь. Её номер на этом листке.",
+      "S|Wenn Sie etwas brauchen, läuten Sie bitte.|Sie gehen hinaus. Sagen Sie, wie er Hilfe rufen kann.|Вы уходите. Скажите, как он может позвать помощь.",
+      "P|Vielen Dank, Sie sind sehr freundlich.|Большое спасибо, вы очень любезны."
+    ] },
+    { id: 'morgen', de: 'Morgens im Zimmer', ru: 'Утром в палате', about: 'Самочувствие, сон, боль, давление, помощь с умыванием', lines: [
+      "S|Wie geht es Ihnen heute?|Sie kommen morgens zu Frau Berger ins Zimmer.|Утром вы заходите в палату к госпоже Бергер.",
+      "P|Ach, es geht so. Ich bin noch müde.|Да так себе. Я ещё не проснулась.",
+      "S|Haben Sie gut geschlafen?|Fragen Sie nach der Nacht.|Спросите про ночь.",
+      "P|Nicht so gut. In der Nacht hat mein Bauch wehgetan.|Не очень. Ночью у меня болел живот.",
+      "S|Wo genau tut es weh?|Fragen Sie genau nach der Stelle.|Спросите, где именно болит.",
+      "P|Hier unten, rechts neben dem Nabel.|Здесь внизу, справа от пупка.",
+      "S|Wie würden Sie den Schmerz beschreiben?|Fragen Sie nach der Art der Schmerzen.|Спросите, какая это боль.",
+      "P|Eher dumpf, aber manchmal sticht es.|Скорее тупая, но иногда колет.",
+      "S|Ich messe jetzt Ihren Blutdruck.|Sie wollen die Vitalwerte messen. Sagen Sie es vorher.|Вы хотите измерить показатели. Скажите об этом заранее.",
+      "P|Ist gut, machen Sie nur.|Хорошо, делайте.",
+      "S|Ich messe jetzt Ihr Fieber.|Jetzt kommt die Temperatur.|Теперь температура.",
+      "P|Mir ist auch ein bisschen kalt.|Мне ещё и немного холодно.",
+      "S|Brauchen Sie Hilfe beim Waschen?|Frau Berger ist noch schwach. Bieten Sie Hilfe bei der Körperpflege an.|Госпожа Бергер ещё слаба. Предложите помощь с гигиеной.",
+      "P|Ja, beim Rücken wäre das sehr nett.|Да, со спиной было бы очень хорошо."
+    ] },
+    { id: 'blut', de: 'Blutabnahme', ru: 'Забор крови', about: 'Объяснить, проверить пациента, кулак, укол, прижать', lines: [
+      "S|Ich nehme Ihnen jetzt Blut ab.|Die Ärztin hat Laborwerte angeordnet. Sagen Sie Herrn Novak, was Sie jetzt machen.|Врач назначила анализы. Скажите господину Новаку, что вы сейчас будете делать.",
+      "P|Oje, ich habe ein bisschen Angst vor Nadeln.|Ой, я немного боюсь иголок.",
+      "S|Darf ich Ihren Namen und Ihr Geburtsdatum kontrollieren?|Prüfen Sie vorher, ob es der richtige Patient ist.|Сначала проверьте, тот ли это пациент.",
+      "P|Peter Novak, geboren am 14. März 1956.|Петер Новак, родился 14 марта 1956 года.|Peter Novak, geboren am vierzehnten März neunzehnhundertsechsundfünfzig.",
+      "S|Bitte machen Sie den Arm frei.|Der Ärmel vom Pullover ist im Weg.|Рукав свитера мешает.",
+      "P|So, passt das?|Так подойдёт?",
+      "S|Machen Sie bitte eine Faust.|Die Vene ist schlecht zu sehen.|Вену плохо видно.",
+      "P|Gut, so?|Хорошо, так?",
+      "S|Jetzt gibt es einen kleinen Stich.|Gleich kommt die Nadel.|Сейчас будет игла.",
+      "P|Au! Na ja, war nicht so schlimm.|Ай! Ну, было не так страшно.",
+      "S|Bitte drücken Sie hier kurz drauf.|Die Nadel ist draußen. Herr Novak soll auf den Tupfer drücken.|Игла вынута. Господин Новак должен прижать тампон.",
+      "P|Danke, das haben Sie gut gemacht.|Спасибо, вы хорошо справились."
+    ] },
+    { id: 'bauch', de: 'Bauchschmerzen in der Notaufnahme', ru: 'Боль в животе в приёмном отделении', about: 'Причина, начало, иррадиация, тошнота, еда, позвать врача', lines: [
+      "S|Was führt Sie zu uns?|Eine Frau kommt in die Notaufnahme und hält sich den Bauch.|Женщина приходит в приёмное отделение, держась за живот.",
+      "P|Ich habe seit heute früh starke Bauchschmerzen.|С сегодняшнего утра у меня сильно болит живот.",
+      "S|Haben die Schmerzen plötzlich angefangen?|Fragen Sie, wie die Schmerzen begonnen haben.|Спросите, как началась боль.",
+      "P|Ja, ganz plötzlich, beim Frühstück.|Да, совсем внезапно, за завтраком.",
+      "S|Strahlen die Schmerzen aus?|Fragen Sie, ob der Schmerz in eine andere Stelle zieht.|Спросите, отдаёт ли боль куда-то ещё.",
+      "P|Ja, bis in den Rücken.|Да, отдаёт в спину.",
+      "S|Ist Ihnen übel?|Die Patientin ist blass.|Пациентка бледная.",
+      "P|Ja, und ich habe schon zweimal erbrochen.|Да, и меня уже дважды вырвало.",
+      "S|Haben Sie schon etwas gegen die Schmerzen genommen?|Fragen Sie nach einem Schmerzmittel.|Спросите про обезболивающее.",
+      "P|Nein, noch nichts.|Нет, пока ничего.",
+      "S|Wann haben Sie zuletzt etwas gegessen?|Vielleicht braucht sie eine Untersuchung auf nüchternen Magen.|Возможно, ей понадобится обследование натощак.",
+      "P|Um sieben Uhr, ein Butterbrot.|В семь часов, бутерброд.",
+      "S|Ich rufe sofort einen Arzt.|Die Schmerzen werden stärker. Sagen Sie, was Sie jetzt tun.|Боль усиливается. Скажите, что вы сейчас сделаете.",
+      "P|Danke, bitte beeilen Sie sich.|Спасибо, пожалуйста, поторопитесь."
+    ] },
+    { id: 'sturz', de: 'Sturz im Zimmer', ru: 'Падение в палате', about: 'Не вставать, голова, ориентация, руки, успокоить', lines: [
+      "P|Hilfe! Ich bin gestürzt!|Помогите! Я упал!",
+      "S|Bleiben Sie bitte ruhig liegen.|Herr Gruber liegt neben dem Bett und will sofort aufstehen.|Господин Грубер лежит возле кровати и хочет сразу встать.",
+      "P|Mein Kopf tut weh.|У меня болит голова.",
+      "S|Haben Sie sich den Kopf angeschlagen?|Fragen Sie, ob er mit dem Kopf aufgeschlagen ist.|Спросите, ударился ли он головой.",
+      "P|Ich glaube schon, an der Bettkante.|Кажется, да, об край кровати.",
+      "S|Wissen Sie, wo Sie gerade sind?|Prüfen Sie, ob er orientiert ist.|Проверьте, ориентируется ли он.",
+      "P|Im Spital, in Zimmer zwölf.|В больнице, в палате двенадцать.",
+      "S|Können Sie beide Arme heben?|Prüfen Sie die Kraft in den Armen.|Проверьте силу в руках.",
+      "P|Ja, das geht. Aber mein Herz klopft so schnell!|Да, могу. Но сердце так быстро стучит!",
+      "S|Atmen Sie ruhig und langsam.|Herr Gruber atmet schnell vor Aufregung.|Господин Грубер часто дышит от волнения.",
+      "P|Gut. Bleiben Sie bitte bei mir.|Хорошо. Пожалуйста, побудьте со мной.",
+      "S|Ich bin bei Ihnen, Hilfe kommt gleich.|Beruhigen Sie ihn, bis die Ärztin kommt.|Успокойте его, пока не придёт врач.",
+      "P|Danke, jetzt geht es schon besser.|Спасибо, мне уже лучше."
+    ] },
+    { id: 'entlassung', de: 'Entlassung', ru: 'Выписка', about: 'Сообщить о выписке, помощь дома, письмо врачу, вещи, прощание', lines: [
+      "S|Morgen dürfen Sie nach Hause gehen.|Die Ärztin hat die Entlassung von Frau Wagner für morgen geplant.|Врач запланировала выписку госпожи Вагнер на завтра.",
+      "P|Endlich! Ich freue mich so.|Наконец-то! Я так рада.",
+      "S|Leben Sie allein?|Fragen Sie, ob jemand zu Hause helfen kann.|Спросите, может ли кто-нибудь помочь дома.",
+      "P|Ja, aber meine Tochter wohnt in der Nähe.|Да, но моя дочь живёт рядом.",
+      "S|Hier ist Ihr Entlassungsbrief für den Hausarzt.|Am nächsten Morgen geben Sie Frau Wagner den Arztbrief.|На следующее утро вы отдаёте госпоже Вагнер выписку.",
+      "P|Was mache ich mit dem Brief?|Что мне делать с этим письмом?",
+      "S|Bitte vereinbaren Sie einen Termin bei Ihrem Hausarzt.|Erklären Sie, dass sie zur Kontrolle zum Hausarzt soll.|Объясните, что ей нужно на контроль к семейному врачу.",
+      "P|Gut, ich rufe gleich morgen an.|Хорошо, я позвоню прямо завтра.",
+      "S|Haben Sie alle Ihre Sachen?|Frau Wagner ist fertig angezogen.|Госпожа Вагнер уже оделась.",
+      "P|Ja, alles in der Tasche.|Да, всё в сумке.",
+      "S|Gute Besserung und alles Gute!|Frau Wagner geht. Verabschieden Sie sich.|Госпожа Вагнер уходит. Попрощайтесь.",
+      "P|Danke für alles! Auf Wiederschauen.|Спасибо за всё! До свидания."
+    ] }
+  ];
+
+  /** Steps of the dialogues: each turn of yours with the patient's lines before it; ids of the
+      patient's lines (d_<dialogue>_<n>) name their recordings. */
+  function buildDialogs(words) {
+    var byDe = {};
+    words.forEach(function (w) { if (w.type === 'situation') byDe[w.de] = w.id; });
+    return DIALOGS_RAW.map(function (d) {
+      var steps = [], before = [];
+      d.lines.forEach(function (line, i) {
+        var f = line.split('|');
+        if (f[0] === 'P') before.push({ id: 'd_' + d.id + '_' + (i + 1), de: f[1], ru: f[2], say: f[3] || '' });
+        else { steps.push({ card: byDe[f[1]] || '', de: f[1], ctx: f[2], ctxRu: f[3], before: before }); before = []; }
+      });
+      return { id: d.id, de: d.de, ru: d.ru, about: d.about, steps: steps, after: before };
+    });
+  }
+
+  var WORDS = build();
+  var api = { TOPICS: DECKS, WORDS: WORDS, IMAGES: IMAGES, NUMBERS: buildNumbers(), DIALOGS: buildDialogs(WORDS), slug: slug, idOf: idOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WK_DATA = api;
 })(this);

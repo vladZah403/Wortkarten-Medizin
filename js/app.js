@@ -53,8 +53,16 @@
   // numbers by ear: recorded values, not cards (no schedule)
   var NUMS = {};
   (DATA.NUMBERS || []).forEach(function (n) { n.article = ''; n.rec = true; NUMS[n.id] = n; });
-  /** A card or a numbers task by id. */
-  function item(id) { return BY[id] || NUMS[id]; }
+  // dialogues: the patient's lines are recorded (d_<dialogue>_<n>), your turns are situation cards
+  var DLG = {}, PLINE = {};
+  (DATA.DIALOGS || []).forEach(function (d) {
+    DLG[d.id] = d;
+    d.steps.forEach(function (s) { s.before.forEach(addLine); });
+    d.after.forEach(addLine);
+  });
+  function addLine(p) { p.article = ''; p.rec = true; PLINE[p.id] = p; }
+  /** A card, a numbers task or a patient's line by id. */
+  function item(id) { return BY[id] || NUMS[id] || PLINE[id]; }
   function rebuild() {
     WORDS = DATA.WORDS.map(function (w) { return Object.assign({}, w, S.edits[w.id] || {}); })
       .concat(S.custom.map(function (c) { return Object.assign({ custom: true }, c); }));
@@ -148,6 +156,7 @@
     chat: svg(22, '<path d="M4 5h16v11H9l-5 4z"/>'),
     phrase: svg(22, '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
     swap: svg(22, '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+    dialog: svg(22, '<path d="M3 4.5h12v8.5H7.5L3 16z"/><path d="M9 16.5v.5h7.5L21 20.5V9h-3"/>'),
     numbers: svg(22, '<path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16"/>'),
     backspace: svg(26, '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>'),
     pain: svg(22, '<path d="M3 18h18M5 18v-3M9 18v-6M13 18V9M17 18V6"/>'),
@@ -283,7 +292,7 @@
       var urls = [];
       ids.forEach(function (id) {
         var b = BASE[id];
-        if (NUMS[id]) urls.push('audio/' + id + '.mp3');
+        if (NUMS[id] || PLINE[id]) urls.push('audio/' + id + '.mp3');
         if (!b) return;
         urls.push('audio/' + id + '.mp3');
         if (b.exDe) urls.push('audio/' + id + '.ex.mp3');
@@ -438,6 +447,7 @@
     tiles.push(quickTile('open-phrases', '', 'cyan', I.phrase, 'Разговорник', 'Фраза крупно'));
     if (has(isPic)) tiles.push(quickTile('open-body', '', 'teal', I.body, 'Схема тела', 'Картинка → слово'));
     if (has(isSituation)) tiles.push(quickTile('start-situation', '', 'blue', I.chat, 'Ситуация', 'Что сказать пациенту'));
+    if ((DATA.DIALOGS || []).length) tiles.push(quickTile('open-dialogs', '', 'pink', I.dialog, 'Диалоги', 'Разговор по шагам'));
     if (has(isTerm)) tiles.push(quickTile('start-term', '', 'indigo', I.swap, 'Термины', 'Врач ↔ пациент'));
     if (PAIN.length) tiles.push(quickTile('open-pain', '', 'red', I.pain, 'Шкала боли', '0–10 и вид боли'));
     tiles.push(quickTile('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, время'));
@@ -507,6 +517,7 @@
     var med = row('open-phrases', '', 'cyan', I.phrase, 'Разговорник', 'Фраза для пациента крупно и вслух') +
       (has(isPic) ? row('start-body', '', 'teal', I.body, 'Картинка → слово', 'Схема тела и картинки · 4 варианта') : '') +
       (has(isSituation) ? row('start-situation', '', 'blue', I.chat, 'Ситуация → фраза', 'Что сказать пациенту · 3 варианта') : '') +
+      ((DATA.DIALOGS || []).length ? row('open-dialogs', '', 'pink', I.dialog, 'Диалоги', 'Разговор с пациентом по шагам · ' + DATA.DIALOGS.length + ' сценариев') : '') +
       (has(isTerm) ? row('start-term', '', 'indigo', I.swap, 'Термин ↔ простыми словами', 'Как говорят врачи и как понятно пациенту') : '') +
       (PAIN.length ? row('open-pain', '', 'red', I.pain, 'Шкала боли', 'Вопрос, ответы 0–10 и вид боли') : '') +
       (Object.keys(NUMS).length ? row('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, пульс, время, даты · наберите цифрами') : '');
@@ -583,7 +594,7 @@
   function pageScreen() {
     var pg = topPage();
     if (pg.name === 'say') return sayScreen(pg);
-    var body = { phrases: phrasesPage, word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
+    var body = { phrases: phrasesPage, dialogs: dialogsPage, word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
       deck: deckPage, body: bodyPage, pain: painPage }[pg.name](pg);
     return '<div class="screen"><div class="scroll" id="scroll">' + body + '</div>' + tabsHtml() + '</div>';
   }
@@ -1540,9 +1551,9 @@
     sess.lastAt = now;
   }
 
-  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1, numbers: 1 };
+  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1, numbers: 1, dialog: 1 };
   var MODE_NAME = { cards: 'Карточки', 'quiz-ru': 'Перевод → немецкий', 'quiz-de': 'Немецкий → перевод', articles: 'Артикли', write: 'Напиши слово', cloze: 'Пропуски', listen: 'Аудирование',
-    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто', numbers: 'Цифры на слух' };
+    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто', numbers: 'Цифры на слух', dialog: 'Диалог' };
 
   /** A base word whose recording still matches it (not edited, not own). */
   function recorded(w) {
@@ -1639,6 +1650,12 @@
     render();
     var it = sess.items[sess.i];
     if (sess.mode === 'listen' || sess.mode === 'numbers') { Speech.play(item(it.id)); return; }
+    if (sess.mode === 'dialog') { // the patient speaks first
+      var st = DLG[sess.dlg].steps[it.step];
+      dialogScroll();
+      if (st.before.length) Speech.play(st.before[st.before.length - 1]);
+      return;
+    }
     if (sess.mode === 'write') { focusTyped(); return; }
     if (!S.settings.autoSpeak) return;
     if ((sess.mode === 'cards' && it.dir === 'de-ru') || sess.mode === 'quiz-de') Speech.play(BY[it.id]);
@@ -1683,7 +1700,7 @@
   function sessionScreen() {
     if (sess.done) return summaryScreen();
     var f = { cards: cardScreen, articles: articlesScreen, write: writeScreen, cloze: clozeScreen, listen: listenScreen,
-      body: bodyScreen, situation: situationScreen, term: termScreen, numbers: numbersScreen }[sess.mode] || quizScreen;
+      body: bodyScreen, situation: situationScreen, term: termScreen, numbers: numbersScreen, dialog: dialogScreen }[sess.mode] || quizScreen;
     return f();
   }
 
@@ -1914,15 +1931,87 @@
   }
 
   function answerSituation(arg) {
-    if (!sess || sess.mode !== 'situation' || sess.answered != null) return;
-    var it = sess.items[sess.i], w = BY[it.id], k = +arg, right = k === -1;
+    if (!sess || (sess.mode !== 'situation' && sess.mode !== 'dialog') || sess.answered != null) return;
+    var it = sess.items[sess.i], w = BY[it.id], k = +arg, right = k === -1, dialog = sess.mode === 'dialog';
     sess.answered = k;
     tick();
     if (!it.again) { testGrade(w, right); noteResult(w, right); }
-    if (!right && !it.again) sess.items.push({ id: w.id, opts: SRS.shuffle([-1, 0, 1]), again: true }); // once more at the end
+    // once more at the end; a dialogue goes on
+    if (!right && !it.again && !dialog) sess.items.push({ id: w.id, opts: SRS.shuffle([-1, 0, 1]), again: true });
     save();
     render();
-    if (S.settings.autoSpeak) Speech.play(w);
+    if (dialog) dialogScroll();
+    if (S.settings.autoSpeak || dialog) Speech.play(w);
+  }
+
+  // ---- dialogues
+
+  function dialogsPage() {
+    var list = DATA.DIALOGS || [];
+    return pageHead('Диалоги') +
+      '<p class="muted" style="margin:-6px 0 0;font-size:15px">Разговор с пациентом по шагам: слушаете, что он говорит, и выбираете, что ответить. Ответы двигают повторения карточек.</p>' +
+      '<div class="list">' + list.map(function (d) {
+        return '<button class="row" data-act="start-dialog" data-arg="' + d.id + '"><span class="deck-ico" style="background:var(--c-pink);color:#fff">' + I.dialog + '</span>' +
+          '<span class="row-main"><span class="row-de" lang="de" style="display:block">' + esc(d.de) + '</span>' +
+            '<span class="row-ru" style="display:block">' + esc(d.ru) + '</span>' +
+            '<span class="small muted" style="display:block;margin-top:2px">' + esc(d.about || '') + '</span></span>' +
+          '<span class="row-st">' + d.steps.length + ' ' + plural(d.steps.length, 'шаг', 'шага', 'шагов') + '</span>' + I.chevron + '</button>';
+      }).join('') + '</div>' +
+      '<div class="note" style="text-align:center">' + DISCLAIMER + '</div>';
+  }
+
+  function startDialog(id) {
+    var d = DLG[id];
+    if (!d) return;
+    var items = d.steps.map(function (s, k) { return { id: s.card, step: k, opts: SRS.shuffle([-1, 0, 1]) }; })
+      .filter(function (it) { return BY[it.id]; });
+    if (!items.length) { toast('Диалог не найден'); return; }
+    sess = newSession('dialog', items);
+    sess.dlg = id;
+    Speech.prefetch(Object.keys(PLINE).filter(function (k) { return k.indexOf('d_' + id + '_') === 0; }));
+    show();
+  }
+
+  /** Brings the patient's new words (or your answer) to the top of the screen. */
+  function dialogScroll() {
+    var t = app.querySelector('.train'), f = app.querySelector('.dlg-focus');
+    if (t && f) t.scrollTop += f.getBoundingClientRect().top - t.getBoundingClientRect().top - 12;
+  }
+
+  function dialogScreen() {
+    var d = DLG[sess.dlg], it = sess.items[sess.i], st = d.steps[it.step], w = BY[it.id];
+    var done = sess.answered != null, right = sess.answered === -1, tr = !!sess.showTr, last = sess.i + 1 >= sess.items.length;
+    var bubble = function (p, who, focus) {
+      return '<div class="dlg-row ' + who + (focus ? ' dlg-focus' : '') + '"><div class="dlg-b">' +
+          '<div class="dlg-de" lang="de">' + esc(p.de) + '</div>' + (tr && p.ru ? '<div class="dlg-ru">' + esc(p.ru) + '</div>' : '') + '</div>' +
+        '<button class="sp sm" data-act="say-line" data-arg="' + esc(p.id) + '" aria-label="Озвучить">' + I.speakerSm + '</button></div>';
+    };
+    var mine = function (s) { var c = BY[s.card]; return { id: s.card, de: s.de, ru: c ? c.ru : '' }; };
+    var chat = '';
+    for (var k = 0; k < it.step; k++) {
+      d.steps[k].before.forEach(function (p) { chat += bubble(p, 'pat'); });
+      chat += bubble(mine(d.steps[k]), 'me');
+    }
+    st.before.forEach(function (p, i) { chat += bubble(p, 'pat', !done && i === 0); });
+    var task = '<div class="sit-card' + (st.before.length ? '' : ' dlg-focus') + '"><div class="sit-top"><div class="sit-label">' + I.chat.replace('width="22" height="22"', 'width="18" height="18"') + 'Ihre Antwort</div>' +
+        '<button class="sit-tr' + (tr ? ' on' : '') + '" data-act="sit-tr" aria-pressed="' + tr + '">Перевод</button></div>' +
+      '<div class="sit-text" lang="de" style="font-size:17px">' + esc(st.ctx) + '</div>' + (tr ? '<div class="sit-ru">' + esc(st.ctxRu) + '</div>' : '') + '</div>';
+    var body;
+    if (!done) {
+      body = task + '<div class="answers">' + it.opts.map(function (k) {
+        return '<button class="answer sit" data-act="sit-answer" data-arg="' + k + '"><span lang="de">' + esc(k === -1 ? w.de : w.wrong[k][0]) + '</span></button>';
+      }).join('') + '</div>';
+    } else {
+      chat += bubble(mine(st), 'me', true);
+      if (last) d.after.forEach(function (p) { chat += bubble(p, 'pat'); });
+      body = '<div class="explain"><div class="t ' + (right ? 'ok' : 'bad') + '">' + (right ? 'Верно' : 'Неверно') + '</div>' +
+        '<div>«' + esc(w.ru) + '»</div>' +
+        (right ? '' : '<div class="why"><span lang="de">' + esc(w.wrong[sess.answered][0]) + '</span> — ' + esc(w.wrong[sess.answered][1]) + '</div>') + '</div>' +
+        '<div class="foot">' + nextBtn() + '</div>';
+    }
+    return '<div class="train can-scroll" id="scroll">' + sHead('Шаг') +
+      '<div class="mode-label"><span lang="de">' + esc(d.de) + '</span>' + (done ? '<button class="sit-tr dark' + (tr ? ' on' : '') + '" data-act="sit-tr" aria-pressed="' + tr + '">Перевод</button>' : '') + '</div>' +
+      '<div class="dlg">' + chat + '</div>' + body + '</div>';
   }
 
   // ---- term ↔ plain words
@@ -2089,7 +2178,7 @@
 
   function summaryScreen() {
     var r = sess.res, pct = r.answers ? Math.round(r.correct / r.answers * 100) : 0;
-    var titles = { cards: 'Занятие завершено', articles: 'Артикли — готово' };
+    var titles = { cards: 'Занятие завершено', articles: 'Артикли — готово', dialog: 'Диалог завершён' };
     var title = sess.practice ? 'Тренировка завершена' : titles[sess.mode] || 'Тест завершён';
     var mist = r.wrong.map(function (id) {
       var w = item(id);
@@ -2132,6 +2221,7 @@
     else if (mode === 'situation') startSituation(words);
     else if (mode === 'term') startTerm(words);
     else if (mode === 'numbers') startNumbers(words);
+    else if (mode === 'dialog') startSituation(words);
     else startQuiz(mode === 'quiz-ru' ? 'ru-de' : 'de-ru', words);
   }
 
@@ -2332,6 +2422,9 @@
     grade: gradeCard,
     say: function (arg) { Speech.play(BY[arg] || (sess && item(sess.items[sess.i].id))); },
     'start-numbers': function () { startNumbers(); },
+    'open-dialogs': function () { openPage({ name: 'dialogs' }); },
+    'start-dialog': startDialog,
+    'say-line': function (arg) { Speech.play(item(arg)); },
     'num-key': numKey,
     'num-check': checkNumber,
     'say-ex': function (arg) { Speech.play(BY[arg] || (sess && BY[sess.items[sess.i].id]), 'ex'); },

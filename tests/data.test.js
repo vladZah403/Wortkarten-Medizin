@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { TOPICS, WORDS, IMAGES, NUMBERS } = require('../js/data.js');
+const { TOPICS, WORDS, IMAGES, NUMBERS, DIALOGS } = require('../js/data.js');
 const BODY = require('../js/body.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -143,5 +143,24 @@ test('numbers by ear: known kinds, answers in digits, a recording each', () => {
       for (const d of nums) assert.ok(n.de.includes(d) || n.de.includes(String(+d)), n.id + ': ' + d);
     }
     assert.ok(fs.existsSync(path.join(ROOT, 'audio', n.id + '.mp3')), n.id + ': no recording');
+  }
+});
+
+test('dialogues: every turn is a situation card, every patient line is recorded', () => {
+  const byId = new Map(WORDS.map(w => [w.id, w]));
+  assert.ok(DIALOGS.length >= 5);
+  for (const d of DIALOGS) {
+    assert.ok(d.de && d.ru && d.about, d.id + ': names');
+    assert.ok(d.steps.length >= 5, d.id + ': at least 5 turns');
+    const lines = [].concat(...d.steps.map(s => s.before), d.after);
+    for (const s of d.steps) {
+      const w = byId.get(s.card);
+      assert.ok(w && w.type === 'situation', d.id + ': no situation card "' + s.de + '"');
+      assert.ok(s.ctx && s.ctxRu && !DU.test(s.ctx), d.id + ': what happens, in German and Russian');
+    }
+    for (const p of lines) {
+      assert.ok(p.de && /[а-яё]/i.test(p.ru), p.id + ': line and translation');
+      assert.ok(fs.existsSync(path.join(ROOT, 'audio', p.id + '.mp3')), p.id + ': no recording');
+    }
   }
 });
