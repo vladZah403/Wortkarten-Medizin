@@ -28,6 +28,9 @@ A web app (PWA): no server, no account, no App Store, works offline.
   with a sentence for the patient
 - **Pain scale** 0–10 with colours: the question, the patient's answers and
   the kinds of pain
+- **Abbreviations**: RR, BZ, SpO2, i.v., p.o., b.B., ZVK, PEG, Z.n., V.a., o.B.,
+  DGKP, PFA, NAW and more, recorded the way they are said on the ward and
+  written out
 - **Phrasebook**: every phrase for patients, searchable; a tap shows it big
   on the screen and plays it, and it can be turned upside down for a patient
   across the table
@@ -98,6 +101,7 @@ iPhone size).
 words      level|kind|word|plural|Russian|example DE|example RU|Austrian variant|extra
 situation  level|s|phrase|Russian|situation DE|situation RU|wrong 1|why|wrong 2|why|extra
 term pair  level|t|term|plain word|Russian|example|its Russian|patient sentence|its Russian|extra
+short      level|k|abbreviation|written out|Russian|example DE|example RU|extra
 ```
 
 Numbers by ear (`NUMBERS_RAW`): `kind|what is said|answer|Russian|how to read it|note`;
@@ -105,7 +109,7 @@ answer variants are split by `;` (`2:30;14:30`).
 
 `extra` is `key=value;…`: `zone` (a spot of `js/body.js`), `img` (a picture
 in `img/`), `scale` (pain-scale answer, e.g. `7-8`; `q` for the question),
-`pain=1` (a kind of pain).
+`pain=1` (a kind of pain), `say` (how an abbreviation is read aloud: `R R`).
 
 ## Tests
 

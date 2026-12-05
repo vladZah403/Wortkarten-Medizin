@@ -166,7 +166,8 @@
     station: ['#475569', '<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
     notfall: ['#EF4444', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.2"/>'],
     fachsprache: ['#4F46E5', '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'],
-    oesterreich: ['#C8102E', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10.3h18M3 13.7h18"/>']
+    oesterreich: ['#C8102E', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10.3h18M3 13.7h18"/>'],
+    abkuerzungen: ['#0D9488', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 15l2-6 2 6M7.6 13.2h2.8M14 9h2.2a1.5 1.5 0 0 1 0 3H14zM14 12h2.6a1.5 1.5 0 0 1 0 3H14z"/>']
   };
   function topicArt(topic, size) {
     var t = TOPIC_ART[topic] || ['#64748B', '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/>'];
@@ -562,7 +563,7 @@
 
   var STATUS = { new: 'новое', learning: 'учится', learned: 'выучено' };
   var POS = { noun: 'существительное', verb: 'глагол', adj: 'прилагательное / наречие', phrase: 'фраза' };
-  var TYPE = { situation: 'фраза для пациента', term: 'термин и простое слово', phrase: 'фраза' };
+  var TYPE = { situation: 'фраза для пациента', term: 'термин и простое слово', phrase: 'фраза', abbr: 'сокращение' };
   var FILTERS = LEVELS.map(function (l) { return [l, l]; }).concat([['new', 'Новые'], ['learning', 'Учатся'], ['learned', 'Выученные'],
     ['fav', 'Избранные'], ['hard', 'Трудные'], ['custom', 'Свои'], ['hidden', 'Скрытые']]);
   var FIELDS = ['de', 'article', 'plural', 'ru', 'exDe', 'exRu', 'at', 'topic', 'level', 'pos'];
@@ -1550,7 +1551,7 @@
   }
 
   /** Short enough to type on a phone: words and short phrases, not whole sentences. */
-  function writable(w) { return !w.wrong && (w.pos !== 'phrase' || w.de.length <= 24); }
+  function writable(w) { return !w.wrong && w.type !== 'abbr' && (w.pos !== 'phrase' || w.de.length <= 24); }
 
   function startWrite(words) {
     var list = words || quizWords(10, writable);
@@ -2142,13 +2143,13 @@
       front = (long ? '' : cardArt(w)) +
         '<div class="ru-word' + (long ? ' long' : '') + '" data-fit="22">' + esc(w.ru) + '</div>' +
         (w.situationRu ? '<div class="front-sit">' + esc(w.situationRu) + '</div>' : '') + '<div class="line"></div>' +
-        '<div class="hint">' + (w.alltag ? 'Назовите термин и как сказать пациенту' : 'Как это по-немецки? Нажмите, чтобы проверить') + '</div>';
+        '<div class="hint">' + (w.alltag ? pairLabel(w)[3] : 'Как это по-немецки? Нажмите, чтобы проверить') + '</div>';
     } else {
       front = (long ? '' : cardArt(w)) +
-        (w.alltag ? '<div class="term-label">Fachsprache · как говорят врачи</div>' : '') +
+        (w.alltag ? '<div class="term-label">' + pairLabel(w)[0] + '</div>' : '') +
         '<div class="word-row"><div class="word' + (long ? ' long' : '') + '" lang="de" data-fit="' + (long ? 20 : 22) + '">' + deHtml(w) + '</div>' +
           (long ? '' : '<button class="sp" data-act="say" aria-label="Озвучить">' + I.speakerSm + '</button>') + '</div>' +
-        '<div class="line"></div><div class="hint">' + (w.alltag ? 'Как сказать это пациенту?' : 'Вспомните перевод') + '</div>' +
+        '<div class="line"></div><div class="hint">' + (w.alltag ? pairLabel(w)[2] : 'Вспомните перевод') + '</div>' +
         '<button class="listen-pill" data-act="say">' + I.speakerSm + 'Прослушать</button>';
     }
     var iv = SRS.intervals(S.progress[w.id]);
@@ -2192,17 +2193,26 @@
       (topic ? '<div class="small muted" style="margin-top:-8px">' + esc(topic) + ' · ' + esc(w.level) + '</div>' : '') + at + sit + ex + '</div>';
   }
 
-  /** A term pair: how doctors say it (top) and how to say it to a patient (bottom). */
+  /** The two sides of a pair and the questions about it: a term and the plain word for a patient,
+      an abbreviation and its full form. */
+  var PAIR_LABEL = {
+    term: ['Fachsprache · как говорят врачи', 'Für Patienten · как сказать пациенту', 'Как сказать это пациенту?', 'Назовите термин и как сказать пациенту'],
+    abbr: ['Abkürzung · как пишут и говорят', 'Ausgeschrieben · полностью', 'Что означает это сокращение?', 'Назовите сокращение и что оно значит']
+  };
+  function pairLabel(w) { return PAIR_LABEL[w.type] || PAIR_LABEL.term; }
+
+  /** A pair: how doctors say it (top) and how to say it to a patient (bottom), or an abbreviation and its full form. */
   function termBackHtml(w) {
+    var lb = pairLabel(w);
     return '<div class="term-back">' +
-      '<div class="half"><div class="term-label">Fachsprache · как говорят врачи</div>' +
+      '<div class="half"><div class="term-label">' + lb[0] + '</div>' +
         '<div class="word-row" style="justify-content:space-between"><div class="back-word" lang="de" data-fit="22">' + deHtml(w) + '</div>' +
           '<button class="sp" data-act="say" data-arg="' + esc(w.id) + '" aria-label="Озвучить термин">' + I.speakerSm + '</button></div>' +
         (w.exDe ? '<div class="ex-line"><span lang="de">' + esc(w.exDe) + '</span>' +
           '<button class="sp sm" data-act="say-ex" data-arg="' + esc(w.id) + '" aria-label="Озвучить пример">' + I.speakerSm + '</button></div>' +
           (w.exRu ? '<div class="small muted">' + esc(w.exRu) + '</div>' : '') : '') + '</div>' +
       '<div class="term-sep"><span>' + I.swap + '</span></div>' +
-      '<div class="half al"><div class="term-label al">Für Patienten · как сказать пациенту</div>' +
+      '<div class="half al"><div class="term-label al">' + lb[1] + '</div>' +
         '<div class="word-row" style="justify-content:space-between"><div class="back-word" lang="de" data-fit="22">' + atHtml(w.alltag) + '</div>' +
           '<button class="sp" data-act="say-part" data-arg="al:' + esc(w.id) + '" aria-label="Озвучить слово для пациента">' + I.speakerSm + '</button></div>' +
         '<div class="back-ru" style="font-size:19px">' + esc(w.ru) + '</div>' +

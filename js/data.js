@@ -4,6 +4,7 @@
               kind: n = noun (starts with its article), np = plural-only noun, v = verb, a = adjective/adverb, p = phrase
      situation level|s|phrase|Russian|situation (DE)|situation (RU)|wrong 1|why wrong 1|wrong 2|why wrong 2|extra
      term pair level|t|term|word for the patient|Russian|example with the term|its Russian|patient sentence|its Russian|extra
+     short     level|k|abbreviation|written out|Russian|example DE|example RU|extra (say=how it is read aloud)
    extra: key=value;key=value — zone (a spot on the body diagram), view (front/back/face),
    img (a picture in img/), scale (the pain-scale answer for these numbers).
    Ids come from the German text (m_seit_wann_haben_sie_die_schmerzen), so progress survives updates;
@@ -23,7 +24,8 @@
     { id: 'station', de: 'Station und Dokumentation', ru: 'Отделение и документация', about: 'Смены, обход, поступление и выписка' },
     { id: 'notfall', de: 'Notfall', ru: 'Экстренные ситуации', about: 'Слова и фразы для неотложных случаев' },
     { id: 'fachsprache', de: 'Fachsprache und Alltag', ru: 'Термин ↔ простыми словами', about: 'Как говорят врачи и как сказать пациенту' },
-    { id: 'oesterreich', de: 'Österreich', ru: 'Австрия', about: 'Слова австрийской системы здравоохранения' }
+    { id: 'oesterreich', de: 'Österreich', ru: 'Австрия', about: 'Слова австрийской системы здравоохранения' },
+    { id: 'abkuerzungen', de: 'Abkürzungen', ru: 'Сокращения', about: 'Как пишут в документации и говорят на смене' }
   ];
 
   var RAW = {
@@ -498,6 +500,41 @@
       "B1|n|die Sozialversicherungsnummer|Sozialversicherungsnummern|номер социального страхования|Wie ist Ihre Sozialversicherungsnummer?|Какой у вас номер социального страхования?||",
       "B2|n|die Pflegeassistenz||профессия ассистента по уходу|Die Ausbildung zur Pflegeassistenz dauert ein Jahr.|Обучение на ассистента по уходу длится год.||",
       "B2|n|die Nostrifikation|Nostrifikationen|признание иностранного диплома|Für die Arbeit brauchen Sie die Nostrifikation Ihres Diploms.|Для работы вам нужно признание вашего диплома.||"
+    ],
+    abkuerzungen: [
+      "B1|k|RR|der Blutdruck|артериальное давление (по Рива-Роччи)|Der RR ist heute stabil.|Давление сегодня стабильное.|say=R R",
+      "B1|k|HF|die Herzfrequenz|частота сердечных сокращений, ЧСС|Die HF liegt bei 88.|ЧСС около 88.|say=H F",
+      "B1|k|AF|die Atemfrequenz|частота дыхания|Die AF ist deutlich erhöht.|Частота дыхания заметно повышена.|say=A F",
+      "B1|k|BZ|der Blutzucker|сахар в крови|Bitte messen Sie vor dem Essen den BZ.|Пожалуйста, измерьте сахар перед едой.|say=B Z",
+      "B2|k|SpO2|die Sauerstoffsättigung|сатурация, насыщение крови кислородом|Die SpO2 ist auf 90 Prozent gefallen.|Сатурация упала до 90 процентов.|say=S P O 2",
+      "B1|k|i.v.|intravenös, in die Vene|внутривенно|Die Infusion läuft i.v.|Инфузия идёт внутривенно.|say=I V",
+      "B1|k|i.m.|intramuskulär, in den Muskel|внутримышечно|Die Impfung wird i.m. gegeben.|Прививку делают внутримышечно.|say=I M",
+      "B1|k|s.c.|subkutan, unter die Haut|подкожно|Die Thromboseprophylaxe bekommt sie s.c.|Профилактику тромбоза она получает подкожно.|say=S C",
+      "B1|k|p.o.|per os, über den Mund|через рот, перорально|Die Tabletten nimmt er p.o.|Таблетки он принимает через рот.|say=P O",
+      "B1|k|b.B.|bei Bedarf|при необходимости|Das Schmerzmittel bekommt sie b.B.|Обезболивающее она получает при необходимости.|say=bei Bedarf",
+      "B1|k|tgl.|täglich|ежедневно|Der Verband wird tgl. gewechselt.|Повязку меняют ежедневно.|say=täglich",
+      "B1|k|Tbl.|die Tablette|таблетка|Er hat die Tbl. am Abend nicht genommen.|Вечером он не принял таблетку.|say=Tablette",
+      "B1|k|VW|der Verbandswechsel|смена повязки, перевязка|Der VW ist für morgen geplant.|Перевязка запланирована на завтра.|say=V W",
+      "B2|k|ZVK|der zentrale Venenkatheter|центральный венозный катетер, ЦВК|Der ZVK liegt seit drei Tagen.|ЦВК стоит три дня.|say=Z V K",
+      "B1|k|DK|der Dauerkatheter|постоянный мочевой катетер|Der DK wurde heute entfernt.|Мочевой катетер сегодня удалили.|say=D K",
+      "B2|k|PEG|die perkutane endoskopische Gastrostomie|гастростома, зонд для питания через брюшную стенку|Die Ernährung läuft über die PEG.|Питание идёт через гастростому.|say=Peg",
+      "B1|k|Rö|das Röntgen|рентген|Morgen ist ein Rö-Thorax geplant.|На завтра запланирован рентген грудной клетки.|say=Röntgen",
+      "B1|k|BB|das Blutbild|анализ крови (общий)|Das BB ist unauffällig.|Анализ крови без отклонений.|say=B B",
+      "B2|k|Hb|das Hämoglobin|гемоглобин|Das Hb ist seit gestern gesunken.|Гемоглобин со вчерашнего дня снизился.|say=H B",
+      "B2|k|CRP|das C-reaktive Protein|С-реактивный белок, СРБ|Das CRP ist deutlich erhöht.|СРБ заметно повышен.|say=C R P",
+      "B1|k|AZ|der Allgemeinzustand|общее состояние|Der AZ ist reduziert.|Общее состояние снижено.|say=A Z",
+      "B2|k|EZ|der Ernährungszustand|состояние питания|Der EZ ist schlecht, sie hat abgenommen.|Питание плохое, она похудела.|say=E Z",
+      "B2|k|Z.n.|Zustand nach|состояние после|Z.n. Hüftoperation vor zwei Wochen.|Состояние после операции на бедре две недели назад.|say=Zustand nach",
+      "B2|k|V.a.|Verdacht auf|подозрение на|Er kommt mit V.a. Lungenentzündung.|Он поступает с подозрением на пневмонию.|say=Verdacht auf",
+      "B2|k|o.B.|ohne Befund|без патологии, норма|Das Röntgen war o.B.|Рентген без патологии.|say=ohne Befund",
+      "B1|k|bds.|beidseits|с обеих сторон|Die Beine sind bds. geschwollen.|Обе ноги отёчны.|say=beidseits",
+      "B1|k|re.|rechts|справа|Die Schmerzen sind im Bauch re. unten.|Боль в животе справа внизу.|say=rechts",
+      "B1|k|li.|links|слева|Die Schwäche ist li. stärker.|Слабость сильнее слева.|say=links",
+      "B1|k|amb.|ambulant|амбулаторно, без госпитализации|Die Kontrolle erfolgt amb.|Контроль проводится амбулаторно.|say=ambulant",
+      "B1|k|DGKP|die diplomierte Gesundheits- und Krankenpflegeperson|дипломированная медсестра или медбрат (Австрия)|Die DGKP übernimmt die Wundversorgung.|Дипломированная медсестра берёт на себя обработку раны.|say=D G K P",
+      "B1|k|PFA|die Pflegefachassistenz|специалист-ассистент по уходу (Австрия)|Die PFA misst am Morgen die Vitalwerte.|Ассистент по уходу утром измеряет показатели.|say=P F A",
+      "B2|k|MRSA|der multiresistente Staphylococcus aureus|MRSA, золотистый стафилококк, устойчивый к антибиотикам|Wegen MRSA liegt er im Einzelzimmer.|Из-за MRSA он лежит в одноместной палате.|say=M R S A",
+      "B2|k|NAW|der Notarztwagen|машина скорой помощи с врачом (Австрия)|Der NAW ist in fünf Minuten da.|Машина с врачом будет через пять минут.|say=N A W"
     ]
   };
 
@@ -538,6 +575,9 @@
         if (kind === 's') {
           c = { de: f[2], article: '', ru: f[3], situation: f[4], situationRu: f[5], wrong: [[f[6], f[7]], [f[8], f[9]]], type: 'situation' };
           Object.assign(c, extras(f[10]));
+        } else if (kind === 'k') {
+          c = { de: f[2], article: '', alltag: f[3], ru: f[4], exDe: f[5] || '', exRu: f[6] || '', type: 'abbr', pos: 'abbr' };
+          Object.assign(c, extras(f[7]));
         } else if (kind === 't') {
           var term = splitArticle(f[2]);
           c = { de: term.de, article: term.article, alltag: f[3], ru: f[4], exDe: f[5] || '', exRu: f[6] || '',

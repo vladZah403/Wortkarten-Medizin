@@ -41,14 +41,16 @@ DEFAULT_VOICE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "wortkarten-tts
 DUMP = (
     "const {WORDS,NUMBERS}=require('./js/data.js');"
     "process.stdout.write(JSON.stringify(WORDS.map(w=>({id:w.id,"
-    "word:(w.article?w.article+' ':'')+w.de,ex:w.exDe||'',al:w.alltag||'',alex:w.alEx||''}))"
+    "word:w.say||(w.article?w.article+' ':'')+w.de,ex:w.exDe||'',al:w.alltag||'',alex:w.alEx||'',"
+    "short:w.type==='abbr'&&w.say?w.de:'',say:w.say||''}))"
     ".concat((NUMBERS||[]).map(n=>({id:n.id,word:n.say||n.de,ex:'',al:'',alex:''})))));"
 )
 
-# abbreviations read letter by letter or in full
-SAY = (("EKG", "E K G"), ("MRT", "M R T"), ("CT", "C T"), ("ÖGK", "Ö G K"), ("BMI", "B M I"), ("COPD", "C O P D"),
+# abbreviations read letter by letter or in full; the cards of the abbreviations deck add
+# theirs ("RR" -> "Err Err") when the script starts
+SAY = [("EKG", "E K G"), ("MRT", "M R T"), ("CT", "C T"), ("ÖGK", "Ö G K"), ("BMI", "B M I"), ("COPD", "C O P D"),
        ("i.v.", "intravenös"), ("i.m.", "intramuskulär"), ("s.c.", "subkutan"), ("z. B.", "zum Beispiel"),
-       ("bzw.", "beziehungsweise"), ("ca.", "circa"))
+       ("bzw.", "beziehungsweise"), ("ca.", "circa")]
 
 
 ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",
@@ -117,6 +119,7 @@ def main():
     args = ap.parse_args()
 
     words = json.loads(subprocess.check_output(["node", "-e", DUMP], cwd=ROOT).decode("utf-8"))
+    SAY.extend((w["short"], w["say"]) for w in words if w.get("short"))
     only = set(filter(None, args.only.split(",")))
     old = {}
     if os.path.exists(TEXTS) and not args.force:
