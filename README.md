@@ -39,6 +39,10 @@ A web app (PWA): no server, no account, no App Store, works offline.
   ward, taking blood, abdominal pain in the emergency room, a fall,
   discharge); the patient's lines are recorded, your turns are situation
   cards with the right phrase and two wrong ones
+- **Pflegebericht**: five short nursing reports (night shift, morning care,
+  a fall, a dressing change, admission) with gaps; the choices are words
+  that are easy to mix up (*Infektion / Injektion / Inspektion*); at the end
+  the whole report is read aloud
 - **Phrasebook**: every phrase for patients, searchable; a tap shows it big
   on the screen and plays it, and it can be turned upside down for a patient
   across the table
@@ -100,7 +104,7 @@ iPhone size).
 | `js/body.js` | the SVG body diagram and its spots |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline work and the Home Screen icon |
 | `img/` | Servier Medical Art pictures (WebP) |
-| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3`; `n_<id>.mp3` for numbers by ear, `d_<id>.mp3` for the patients in the dialogues |
+| `audio/` | recordings: `<id>.mp3`, `<id>.ex.mp3`, `<id>.al.mp3`, `<id>.alex.mp3`; `n_<id>.mp3` for numbers by ear, `d_<id>.mp3` for the patients in the dialogues, `r_<id>.mp3` for the reports |
 | `tools/make_audio.py` | records new or changed cards (setup in the file) |
 
 ### Card lines in `js/data.js`
@@ -115,6 +119,8 @@ patients   level|u|what patients say|textbook German|Russian|patient sentence|it
 
 Dialogues (`DIALOGS_RAW`): lines `P|patient German|Russian|how to read it` and
 `S|the phrase of a situation card|what happens (DE)|(RU)`.
+
+Pflegebericht (`REPORTS_RAW`): the text with gaps `{right|wrong|wrong}`.
 
 Numbers by ear (`NUMBERS_RAW`): `kind|what is said|answer|Russian|how to read it|note`;
 answer variants are split by `;` (`2:30;14:30`).

@@ -574,3 +574,14 @@ a { color: var(--accent-ink); }
 .dlg-ru { font-size: 13.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
 .sit-tr.dark { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .sit-tr.dark.on { background: var(--accent); color: #FFFFFF; }
+
+/* Pflegebericht: a report with gaps */
+.report-card { background: var(--card); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); flex: none; display: flex; flex-direction: column; gap: 12px; }
+.report-text { font-size: 17px; line-height: 1.75; }
+.report-text .gap { min-width: 54px; border-bottom-width: 2px; border-color: var(--line); }
+.report-text .gap.cur { min-width: 72px; border-bottom-width: 3px; border-color: var(--accent); background: var(--accent-soft); border-radius: 6px 6px 0 0; }
+.report-text .gap.filled, .report-text .gap.missed { min-width: 0; font-weight: 600; }
+.report-text .gap.filled { border-color: var(--ok); }
+.report-text .gap.missed { border-color: var(--bad); }
+.report-ru { font-size: 14.5px; color: var(--muted); line-height: 1.45; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.report-card .listen-pill { align-self: flex-start; }

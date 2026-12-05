@@ -7,6 +7,7 @@ For every card in js/data.js it writes up to four MP3 files:
     audio/<id>.alex.mp3  a term pair: the sentence for the patient
     audio/n_<id>.mp3     numbers by ear: a value read aloud ("Der Blutdruck ist 135 zu 85.")
     audio/d_<id>.mp3     dialogues: what the patient says
+    audio/r_<id>.mp3     Pflegebericht: the whole report
 Only new or changed texts are recorded again (tools/audio-texts.json keeps what
 each file says). After a re-recording change AUDIO in sw.js so phones fetch it again.
 
@@ -41,8 +42,9 @@ DEFAULT_VOICE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "wortkarten-tts
 # cards, then the numbers-by-ear tasks (n_…) and the patients' lines of the dialogues (d_…):
 # one file each, read as "say" when given
 DUMP = (
-    "const {WORDS,NUMBERS,DIALOGS}=require('./js/data.js');"
-    "const lines=[].concat(...(DIALOGS||[]).map(d=>[].concat(...d.steps.map(s=>s.before),d.after)));"
+    "const {WORDS,NUMBERS,DIALOGS,REPORTS}=require('./js/data.js');"
+    "const lines=[].concat(...(DIALOGS||[]).map(d=>[].concat(...d.steps.map(s=>s.before),d.after)))"
+    ".concat((REPORTS||[]).map(r=>({id:'r_'+r.id,de:r.full})));"
     "process.stdout.write(JSON.stringify(WORDS.map(w=>({id:w.id,"
     "word:w.say||(w.article?w.article+' ':'')+w.de,ex:w.exDe||'',al:w.alltag||'',alex:w.alEx||'',"
     "short:w.type==='abbr'&&w.say?w.de:'',say:w.say||''}))"

@@ -903,8 +903,58 @@
     });
   }
 
+  /* Pflegebericht: short nursing reports with gaps. {right|wrong|wrong}: the first word is right. */
+  var REPORTS_RAW = [
+    { id: 'nacht', de: 'Nachtdienst', ru: 'Ночная смена',
+      text: 'Herr Novak hat die ganze Nacht {durchgeschlafen|ausgeschlafen|eingeschlafen}, nur um 2 Uhr hat er {geläutet|gegessen|gewaschen}, weil er auf die Toilette musste. ' +
+        'Ich habe ihn zur Toilette {begleitet|begleitete|begleiten}. Beim Gehen war er leicht {unsicher|ungesund|unbekannt}. ' +
+        'Die Vitalwerte waren {unauffällig|unaufmerksam|unvorsichtig}. Der Patient hat keine {Schmerzen|Schmerz|Schmerzens} angegeben.',
+      textRu: 'Господин Новак проспал всю ночь, только в 2 часа он позвонил, потому что ему нужно было в туалет. Я проводила его в туалет. ' +
+        'При ходьбе он был немного неустойчив. Показатели были в норме. Боли пациент не отмечал.' },
+    { id: 'pflege', de: 'Frühdienst: Körperpflege und Mobilisation', ru: 'Утренняя смена: гигиена и мобилизация',
+      text: 'Frau Berger wurde am Waschbecken {gewaschen|gewascht|gewaschte}. Beim Waschen des Rückens habe ich {geholfen|gehelft|helfen}. ' +
+        'Danach wurde sie {mobilisiert|mobil|mobilisieren} und ist mit dem Rollator bis zum Fenster gegangen. ' +
+        'Sie war {kreislaufstabil|kreislaufrund|kreislauflos}, ihr war nicht schwindlig. Die Haut am Steiß ist {intakt|intakte|intakten}. ' +
+        'Zur Dekubitusprophylaxe wird sie alle zwei Stunden {gelagert|gelagern|lagerte}.',
+      textRu: 'Госпожу Бергер умыли у раковины. Со спиной я помогла. Затем её мобилизовали, и она дошла с ходунками до окна. ' +
+        'Кровообращение было стабильным, голова не кружилась. Кожа в области копчика целая. Для профилактики пролежней её каждые два часа перекладывают.' },
+    { id: 'sturz', de: 'Sturz im Zimmer', ru: 'Падение в палате',
+      text: 'Um 14 Uhr wurde Herr Gruber {neben|seit|bis} dem Bett auf dem Boden gefunden. Er war wach und {orientiert|orientierte|orientieren}. ' +
+        'Er gab an, beim Aufstehen {ausgerutscht|ausgerutschen|ausrutschte} zu sein. Am Hinterkopf hat er eine kleine {Beule|Beutel|Bulle}. ' +
+        'Die Ärztin wurde sofort {verständigt|verstanden|verständlich}. Die Vitalwerte werden in den nächsten Stunden {engmaschig|großzügig|maschinell} kontrolliert.',
+      textRu: 'В 14 часов господина Грубера нашли на полу рядом с кроватью. Он был в сознании и ориентировался. ' +
+        'Он сказал, что поскользнулся, когда вставал. На затылке у него небольшая шишка. Врача сразу известили. Показатели в ближайшие часы контролируют часто.' },
+    { id: 'wunde', de: 'Verbandswechsel', ru: 'Перевязка',
+      text: 'Der Verband am rechten Unterschenkel wurde {gewechselt|gewechselte|wechseln}. Die Wunde wurde mit Kochsalzlösung {gereinigt|gereinigte|reinigen}. ' +
+        'Die Wundränder sind {reizlos|reizvoll|reizbar}. Es gibt keine Zeichen einer {Infektion|Injektion|Inspektion}. ' +
+        'Die Patientin hatte beim Verbandswechsel nur {leichte|leicht|leichten} Schmerzen. Der nächste Verbandswechsel ist {übermorgen|vorgestern|gestern} geplant.',
+      textRu: 'Повязку на правой голени сменили. Рану промыли физраствором. Края раны без раздражения. Признаков инфекции нет. ' +
+        'Во время перевязки у пациентки была только лёгкая боль. Следующая перевязка запланирована на послезавтра.' },
+    { id: 'aufnahme', de: 'Aufnahme', ru: 'Поступление',
+      text: 'Herr Huber wurde um 10 Uhr auf der Station {aufgenommen|angenommen|abgenommen}. Er kommt mit {Verdacht|Verdachts|verdächtig} auf Lungenentzündung. ' +
+        'Er ist allergisch {gegen|für|mit} Penicillin. Mit dem Rollator ist er {mobil|mobile|mobilen}. ' +
+        'Die Tochter wurde als Kontaktperson {angegeben|abgegeben|aufgegeben}. Er wurde über die Klingel und die Abläufe auf der Station {informiert|informierte|informieren}.',
+      textRu: 'Господина Хубера приняли в отделение в 10 часов. Он поступает с подозрением на пневмонию. У него аллергия на пенициллин. ' +
+        'С ходунками он передвигается самостоятельно. Дочь указана как контактное лицо. Его проинформировали о кнопке вызова и порядке в отделении.' }
+  ];
+
+  /** A report as text pieces and gaps; the full text has the right words. */
+  function buildReports() {
+    return REPORTS_RAW.map(function (r) {
+      var parts = [], gaps = [], full = '';
+      r.text.split(/\{([^}]+)\}/).forEach(function (piece, i) {
+        if (i % 2 === 0) { if (piece) parts.push(piece); full += piece; return; }
+        var opts = piece.split('|');
+        parts.push(gaps.length);
+        gaps.push(opts);
+        full += opts[0];
+      });
+      return { id: r.id, de: r.de, ru: r.ru, parts: parts, gaps: gaps, full: full, textRu: r.textRu };
+    });
+  }
+
   var WORDS = build();
-  var api = { TOPICS: DECKS, WORDS: WORDS, IMAGES: IMAGES, NUMBERS: buildNumbers(), DIALOGS: buildDialogs(WORDS), slug: slug, idOf: idOf };
+  var api = { TOPICS: DECKS, WORDS: WORDS, IMAGES: IMAGES, NUMBERS: buildNumbers(), DIALOGS: buildDialogs(WORDS), REPORTS: buildReports(), slug: slug, idOf: idOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WK_DATA = api;
 })(this);

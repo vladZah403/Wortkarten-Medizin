@@ -61,8 +61,15 @@
     d.after.forEach(addLine);
   });
   function addLine(p) { p.article = ''; p.rec = true; PLINE[p.id] = p; }
+  // Pflegebericht: a report read aloud (r_<id>) and its gaps (for the list of mistakes)
+  var REP = {}, RGAP = {};
+  (DATA.REPORTS || []).forEach(function (r) {
+    REP[r.id] = r;
+    addLine(r.audio = { id: 'r_' + r.id, de: r.full, ru: r.textRu });
+    r.gaps.forEach(function (g, k) { RGAP['r_' + r.id + '_' + k] = { id: 'r_' + r.id + '_' + k, de: g[0], article: '', ru: r.de }; });
+  });
   /** A card, a numbers task or a patient's line by id. */
-  function item(id) { return BY[id] || NUMS[id] || PLINE[id]; }
+  function item(id) { return BY[id] || NUMS[id] || PLINE[id] || RGAP[id]; }
   function rebuild() {
     WORDS = DATA.WORDS.map(function (w) { return Object.assign({}, w, S.edits[w.id] || {}); })
       .concat(S.custom.map(function (c) { return Object.assign({ custom: true }, c); }));
@@ -157,6 +164,7 @@
     phrase: svg(22, '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
     swap: svg(22, '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
     dialog: svg(22, '<path d="M3 4.5h12v8.5H7.5L3 16z"/><path d="M9 16.5v.5h7.5L21 20.5V9h-3"/>'),
+    report: svg(22, '<path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h3"/><rect x="12.5" y="14" width="3.5" height="3" rx=".6"/>'),
     numbers: svg(22, '<path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16"/>'),
     backspace: svg(26, '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>'),
     pain: svg(22, '<path d="M3 18h18M5 18v-3M9 18v-6M13 18V9M17 18V6"/>'),
@@ -452,6 +460,7 @@
     if (has(isTerm)) tiles.push(quickTile('start-term', '', 'indigo', I.swap, 'Термины', 'Врач ↔ пациент'));
     if (PAIN.length) tiles.push(quickTile('open-pain', '', 'red', I.pain, 'Шкала боли', '0–10 и вид боли'));
     tiles.push(quickTile('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, время'));
+    if ((DATA.REPORTS || []).length) tiles.push(quickTile('open-reports', '', 'slate', I.report, 'Pflegebericht', 'Отчёт с пропусками'));
     tiles.push(quickTile('start-listen', '', 'purple', I.headphones, 'Аудирование', 'Слушайте'));
     tiles.push(quickTile('start-quiz', 'ru-de', 'green', I.test, 'Тест', '10 вопросов'));
     if (tiles.length % 2) tiles.push(quickTile('start-articles', '', 'orange', I.articles, 'Артикли', 'der die das'));
@@ -521,7 +530,8 @@
       ((DATA.DIALOGS || []).length ? row('open-dialogs', '', 'pink', I.dialog, 'Диалоги', 'Разговор с пациентом по шагам · ' + DATA.DIALOGS.length + ' сценариев') : '') +
       (has(isTerm) ? row('start-term', '', 'indigo', I.swap, 'Термин ↔ простыми словами', 'Как говорят врачи и как понятно пациенту') : '') +
       (PAIN.length ? row('open-pain', '', 'red', I.pain, 'Шкала боли', 'Вопрос, ответы 0–10 и вид боли') : '') +
-      (Object.keys(NUMS).length ? row('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, пульс, время, даты · наберите цифрами') : '');
+      (Object.keys(NUMS).length ? row('start-numbers', '', 'orange', I.numbers, 'Цифры на слух', 'Давление, пульс, время, даты · наберите цифрами') : '') +
+      ((DATA.REPORTS || []).length ? row('open-reports', '', 'slate', I.report, 'Pflegebericht', 'Отчёт по смене · вставьте пропущенные слова') : '');
     return '<h1>Тренировка</h1>' +
       '<p class="muted" style="margin:-8px 0 0;font-size:15px">Ответы в тестах тоже двигают повторения: верно — карточка отложится, ошибка — вернётся.</p>' +
       '<div class="sec-head"><h2>Каждый день</h2></div>' +
@@ -595,7 +605,7 @@
   function pageScreen() {
     var pg = topPage();
     if (pg.name === 'say') return sayScreen(pg);
-    var body = { phrases: phrasesPage, dialogs: dialogsPage, word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
+    var body = { phrases: phrasesPage, dialogs: dialogsPage, reports: reportsPage, word: wordPage, edit: editPage, bulk: bulkPage, backup: backupPage, settings: settingsPage,
       deck: deckPage, body: bodyPage, pain: painPage }[pg.name](pg);
     return '<div class="screen"><div class="scroll" id="scroll">' + body + '</div>' + tabsHtml() + '</div>';
   }
@@ -1552,9 +1562,9 @@
     sess.lastAt = now;
   }
 
-  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1, numbers: 1, dialog: 1 };
+  var TEST_MODES = { 'quiz-ru': 1, 'quiz-de': 1, write: 1, cloze: 1, listen: 1, body: 1, situation: 1, term: 1, numbers: 1, dialog: 1, report: 1 };
   var MODE_NAME = { cards: 'Карточки', 'quiz-ru': 'Перевод → немецкий', 'quiz-de': 'Немецкий → перевод', articles: 'Артикли', write: 'Напиши слово', cloze: 'Пропуски', listen: 'Аудирование',
-    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто', numbers: 'Цифры на слух', dialog: 'Диалог' };
+    body: 'Картинка → слово', situation: 'Ситуация → фраза', term: 'Термин ↔ просто', numbers: 'Цифры на слух', dialog: 'Диалог', report: 'Pflegebericht' };
 
   /** A base word whose recording still matches it (not edited, not own). */
   function recorded(w) {
@@ -1701,7 +1711,7 @@
   function sessionScreen() {
     if (sess.done) return summaryScreen();
     var f = { cards: cardScreen, articles: articlesScreen, write: writeScreen, cloze: clozeScreen, listen: listenScreen,
-      body: bodyScreen, situation: situationScreen, term: termScreen, numbers: numbersScreen, dialog: dialogScreen }[sess.mode] || quizScreen;
+      body: bodyScreen, situation: situationScreen, term: termScreen, numbers: numbersScreen, dialog: dialogScreen, report: reportScreen }[sess.mode] || quizScreen;
     return f();
   }
 
@@ -2015,6 +2025,81 @@
       '<div class="dlg">' + chat + '</div>' + body + '</div>';
   }
 
+  // ---- Pflegebericht: a nursing report with gaps, filled one by one
+
+  function reportsPage() {
+    var list = DATA.REPORTS || [];
+    return pageHead('Pflegebericht') +
+      '<p class="muted" style="margin:-6px 0 0;font-size:15px">Короткие записи в документацию, как в отделении. Вставьте пропущенные слова по порядку, в конце отчёт можно прослушать целиком.</p>' +
+      '<div class="list">' + list.map(function (r) {
+        return '<button class="row" data-act="start-report" data-arg="' + r.id + '"><span class="deck-ico" style="background:var(--c-slate);color:#fff">' + I.report + '</span>' +
+          '<span class="row-main"><span class="row-de" lang="de" style="display:block">' + esc(r.de) + '</span>' +
+            '<span class="row-ru" style="display:block">' + esc(r.ru) + '</span></span>' +
+          '<span class="row-st">' + r.gaps.length + ' ' + plural(r.gaps.length, 'пропуск', 'пропуска', 'пропусков') + '</span>' + I.chevron + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function startReport(id) {
+    var r = REP[id];
+    if (!r) return;
+    sess = newSession('report', r.gaps.map(function (g, k) { return { id: 'r_' + id + '_' + k, gap: k, opts: SRS.shuffle([0, 1, 2]) }; }));
+    sess.report = id;
+    sess.gapOk = {};
+    Speech.prefetch([r.audio.id]);
+    show();
+  }
+
+  /** The report so far: filled gaps (green or red), the current one, the ones still to come. */
+  function reportHtml(r, cur, done) {
+    return r.parts.map(function (p) {
+      if (typeof p === 'string') return esc(p);
+      var word = esc(r.gaps[p][0]);
+      if (p < cur || (p === cur && done)) return '<span class="gap ' + (sess.gapOk[p] ? 'filled' : 'missed') + '">' + word + '</span>';
+      if (p === cur) return '<span class="gap cur">' + ' '.repeat(6) + '</span>';
+      return '<span class="gap">' + ' '.repeat(4) + '</span>';
+    }).join('');
+  }
+
+  function reportScreen() {
+    var r = REP[sess.report], it = sess.items[sess.i], g = r.gaps[it.gap], done = sess.answered != null, right = sess.answered === 0;
+    var opts = it.opts.map(function (k) {
+      var cls = done ? (k === 0 ? ' ok' : k === sess.answered ? ' bad' : ' dim') : '';
+      return '<button class="answer' + cls + '" data-act="report-answer" data-arg="' + k + '"' + (done ? ' disabled style="opacity:1"' : '') + '>' +
+        '<span lang="de">' + esc(g[k]) + '</span>' + (done && k === 0 ? '<span style="color:var(--ok-ink)">' + CHECK + '</span>' : '') + '</button>';
+    }).join('');
+    var foot = '';
+    if (done) {
+      foot = '<div class="feedback ' + (right ? 'ok' : 'bad') + '">' + (right ? OK_ICON : BAD_ICON) +
+        '<span>' + (right ? 'Верно!' : 'Неверно. Правильно: <span lang="de">' + esc(g[0]) + '</span>') + '</span></div>' + nextBtn();
+    }
+    return '<div class="train can-scroll">' + sHead('Пропуск') +
+      '<div class="mode-label"><span lang="de">' + esc(r.de) + '</span>' +
+        '<button class="sit-tr dark' + (sess.showRu ? ' on' : '') + '" data-act="report-ru" aria-pressed="' + !!sess.showRu + '">Перевод</button></div>' +
+      '<div class="report-card enter"><div class="report-text" lang="de">' + reportHtml(r, it.gap, done) + '</div>' +
+        (sess.showRu ? '<div class="report-ru">' + esc(r.textRu) + '</div>' : '') + '</div>' +
+      '<div class="answers">' + opts + '</div>' +
+      '<div class="foot">' + foot + '</div></div>';
+  }
+
+  function answerReport(arg) {
+    if (!sess || sess.mode !== 'report' || sess.answered != null) return;
+    var it = sess.items[sess.i], k = +arg, right = k === 0;
+    sess.answered = k;
+    sess.gapOk[it.gap] = right;
+    tick();
+    noteResult(RGAP[it.id], right);
+    save();
+    render();
+  }
+
+  /** At the end: the whole report, to read and hear. */
+  function reportDone(r) {
+    if (!r) return '';
+    return '<div class="report-card"><div class="report-text" lang="de">' + esc(r.full) + '</div>' +
+      '<div class="report-ru">' + esc(r.textRu) + '</div>' +
+      '<button class="listen-pill" data-act="say-line" data-arg="' + esc(r.audio.id) + '">' + I.speakerSm + 'Прослушать отчёт</button></div>';
+  }
+
   // ---- term ↔ plain words
 
   function termScreen() {
@@ -2177,9 +2262,12 @@
     setTimeout(function () { if (sess === token && sess.answered === a) next(); }, right ? 700 : 1600);
   }
 
+  // what the summary counts, when it is not cards
+  var UNIT = { numbers: ['задание', 'задания', 'заданий'], dialog: ['шаг', 'шага', 'шагов'], report: ['пропуск', 'пропуска', 'пропусков'] };
+
   function summaryScreen() {
     var r = sess.res, pct = r.answers ? Math.round(r.correct / r.answers * 100) : 0;
-    var titles = { cards: 'Занятие завершено', articles: 'Артикли — готово', dialog: 'Диалог завершён' };
+    var titles = { cards: 'Занятие завершено', articles: 'Артикли — готово', dialog: 'Диалог завершён', report: 'Отчёт заполнен' };
     var title = sess.practice ? 'Тренировка завершена' : titles[sess.mode] || 'Тест завершён';
     var mist = r.wrong.map(function (id) {
       var w = item(id);
@@ -2195,15 +2283,16 @@
       '<div class="sum-card rise">' + ring +
         '<div><div style="font-size:24px;font-weight:800;letter-spacing:-0.3px">' + title + '</div><div class="muted" style="margin-top:4px">' + praise + '</div></div>' +
         '<div class="sum-nums">' +
-          '<div><div class="big-num">' + r.answers + '</div><div class="small muted" style="margin-top:6px">' + plural(r.answers, 'карточка', 'карточки', 'карточек') + '</div></div>' +
+          '<div><div class="big-num">' + r.answers + '</div><div class="small muted" style="margin-top:6px">' + (UNIT[sess.mode] ? plural.apply(null, [r.answers].concat(UNIT[sess.mode])) : plural(r.answers, 'карточка', 'карточки', 'карточек')) + '</div></div>' +
           '<div><div class="big-num">' + r.correct + '</div><div class="small muted" style="margin-top:6px">верно</div></div>' +
           '<div><div class="big-num">' + sess.minutes + '</div><div class="small muted" style="margin-top:6px">мин</div></div>' +
         '</div></div>' +
+      (sess.mode === 'report' ? reportDone(REP[sess.report]) : '') +
       (r.wrong.length
         ? '<div class="section-title">Ошибки · ' + r.wrong.length + '</div><div class="mist">' + mist + '</div>'
         : '<div class="panel" style="text-align:center;font-weight:600">Без ошибок!</div>') +
       '<div class="foot">' +
-        (r.wrong.length ? '<button class="btn btn-primary" data-act="repeat-mistakes">Повторить ошибки</button>' : '') +
+        (r.wrong.length ? '<button class="btn btn-primary" data-act="repeat-mistakes">' + (sess.mode === 'report' ? 'Заполнить ещё раз' : 'Повторить ошибки') + '</button>' : '') +
         '<button class="btn ' + (r.wrong.length ? 'btn-soft' : 'btn-primary') + '" data-act="home">На главную</button>' +
       '</div></div>';
   }
@@ -2223,6 +2312,7 @@
     else if (mode === 'term') startTerm(words);
     else if (mode === 'numbers') startNumbers(words);
     else if (mode === 'dialog') startSituation(words);
+    else if (mode === 'report') startReport(sess.report);
     else startQuiz(mode === 'quiz-ru' ? 'ru-de' : 'de-ru', words);
   }
 
@@ -2362,6 +2452,7 @@
     'start-term': function () { startTerm(); },
     'sit-answer': answerSituation,
     'sit-tr': function () { if (sess) { sess.showTr = !sess.showTr; render(); } },
+    'report-ru': function () { if (sess) { sess.showRu = !sess.showRu; render(); } },
     'open-phrases': function () { openPage({ name: 'phrases' }); },
     'phr-group': function (arg) { ui.phr.group = arg; render(); },
     'open-say': function (arg) {
@@ -2425,6 +2516,9 @@
     say: function (arg) { Speech.play(BY[arg] || (sess && item(sess.items[sess.i].id))); },
     'start-numbers': function () { startNumbers(); },
     'open-dialogs': function () { openPage({ name: 'dialogs' }); },
+    'open-reports': function () { openPage({ name: 'reports' }); },
+    'start-report': startReport,
+    'report-answer': answerReport,
     'start-dialog': startDialog,
     'say-line': function (arg) { Speech.play(item(arg)); },
     'num-key': numKey,

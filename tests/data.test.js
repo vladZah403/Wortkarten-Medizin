@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { TOPICS, WORDS, IMAGES, NUMBERS, DIALOGS } = require('../js/data.js');
+const { TOPICS, WORDS, IMAGES, NUMBERS, DIALOGS, REPORTS } = require('../js/data.js');
 const BODY = require('../js/body.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -162,5 +162,20 @@ test('dialogues: every turn is a situation card, every patient line is recorded'
       assert.ok(p.de && /[а-яё]/i.test(p.ru), p.id + ': line and translation');
       assert.ok(fs.existsSync(path.join(ROOT, 'audio', p.id + '.mp3')), p.id + ': no recording');
     }
+  }
+});
+
+test('Pflegebericht: three different choices per gap, the right one first, a recording', () => {
+  assert.ok(REPORTS.length >= 5);
+  for (const r of REPORTS) {
+    assert.ok(r.de && r.ru && /[а-яё]/i.test(r.textRu), r.id + ': names and translation');
+    assert.ok(r.gaps.length >= 5, r.id + ': at least 5 gaps');
+    for (const g of r.gaps) {
+      assert.equal(g.length, 3, r.id + ': ' + g.join('|'));
+      assert.equal(new Set(g).size, 3, r.id + ': equal choices ' + g.join('|'));
+      assert.ok(r.full.includes(g[0]), r.id + ': ' + g[0]);
+    }
+    assert.ok(!/[{}|]/.test(r.full) && !DU.test(r.full) && !DOSE.test(r.full), r.id + ': text');
+    assert.ok(fs.existsSync(path.join(ROOT, 'audio', 'r_' + r.id + '.mp3')), r.id + ': no recording');
   }
 });
