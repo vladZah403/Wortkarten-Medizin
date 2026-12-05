@@ -13,6 +13,16 @@ const DU = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\b/i;
 // a language trainer, not a drug reference: no doses
 const DOSE = /\b\d+([.,]\d+)?\s?(mg|µg|mcg|ug|IE|I\.E\.|Einheiten)\b/;
 
+test('11 decks and about 450 cards, as in the plan', () => {
+  const plan = { koerper: 60, symptome: 50, anamnese: 40, untersuchung: 40, vitalwerte: 25, medikamente: 40,
+    pflege: 50, station: 40, notfall: 25, fachsprache: 60, oesterreich: 20 };
+  assert.deepEqual(TOPICS.map(t => t.id), Object.keys(plan));
+  for (const [id, n] of Object.entries(plan)) {
+    assert.ok(WORDS.filter(w => w.topic === id).length >= n, id);
+  }
+  assert.ok(WORDS.filter(w => w.topic === 'notfall' && w.type === 'situation').length >= 15, 'emergency situations');
+});
+
 test('every deck has cards and every card has a deck', () => {
   const ids = new Set(TOPICS.map(t => t.id));
   assert.equal(ids.size, TOPICS.length, 'deck ids are unique');
