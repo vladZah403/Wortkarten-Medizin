@@ -356,6 +356,9 @@
         Speech.src = src;
       }).catch(function () { if (token === Speech.seq) Speech.say(text); });
     },
+    // decoded sound takes ~200 KB a second, so only the last recordings stay in memory
+    // (a long session would otherwise grow to 100+ MB and iOS may reload the page)
+    order: [], KEEP: 24,
     load: function (url) {
       if (Speech.buffers[url]) return Promise.resolve(Speech.buffers[url]);
       return fetch(url).then(function (r) {
@@ -364,7 +367,9 @@
       }).then(function (data) {
         return new Promise(function (ok, fail) { Speech.ctx.decodeAudioData(data, ok, fail); }); // callback form: older Safari
       }).then(function (buf) {
+        if (!Speech.buffers[url]) Speech.order.push(url);
         Speech.buffers[url] = buf;
+        while (Speech.order.length > Speech.KEEP) delete Speech.buffers[Speech.order.shift()];
         return buf;
       });
     },
