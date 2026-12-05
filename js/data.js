@@ -13,11 +13,74 @@
   'use strict';
 
   var DECKS = [
+    { id: 'koerper', de: 'Körper und Organe', ru: 'Тело и органы', about: 'Части тела на схеме, органы и кости' },
     { id: 'anamnese', de: 'Anamnese', ru: 'Анамнез', about: 'Вопросы пациенту при приёме' },
     { id: 'untersuchung', de: 'Untersuchung', ru: 'Обследование и указания', about: 'Просьбы и команды во время осмотра' }
   ];
 
   var RAW = {
+    koerper: [
+      "B1|n|der Kopf|Köpfe|голова|Bitte heben Sie den Kopf ein wenig.|Пожалуйста, немного приподнимите голову.||zone=kopf",
+      "B1|n|der Hals|Hälse|шея; горло|Tut Ihnen der Hals beim Schlucken weh?|У вас болит горло, когда вы глотаете?||zone=hals",
+      "B1|n|die Schulter|Schultern|плечо|Bitte machen Sie die Schulter frei.|Пожалуйста, освободите плечо от одежды.||zone=schulter",
+      "B1|n|die Brust|Brüste|грудь, грудная клетка|Haben Sie ein Druckgefühl in der Brust?|Вы чувствуете давление в груди?||zone=brust",
+      "B1|n|der Oberarm|Oberarme|плечо (от плечевого сустава до локтя)|Ich lege Ihnen die Manschette am Oberarm an.|Я надену вам манжету на плечо.||zone=oberarm",
+      "B2|n|die Armbeuge|Armbeugen|локтевой сгиб|Ich nehme das Blut aus der Armbeuge ab.|Я возьму кровь из локтевого сгиба.||zone=armbeuge",
+      "B1|n|der Unterarm|Unterarme|предплечье|Bitte legen Sie den Unterarm auf den Tisch.|Пожалуйста, положите предплечье на стол.||zone=unterarm",
+      "B1|n|das Handgelenk|Handgelenke|запястье|Ich messe den Puls am Handgelenk.|Я измерю пульс на запястье.||zone=handgelenk",
+      "B1|n|die Hand|Hände|кисть руки, рука|Bitte drücken Sie meine Hand.|Пожалуйста, сожмите мою руку.||zone=hand",
+      "B1|n|der Finger|Finger|палец (руки)|Ich mache einen kleinen Stich in den Finger.|Я сделаю маленький укол в палец.||zone=finger",
+      "B1|n|der Bauch|Bäuche|живот|Ich taste jetzt Ihren Bauch ab.|Сейчас я прощупаю ваш живот.||zone=bauch",
+      "B2|n|der Nabel|Nabel|пупок|Der Schmerz ist rechts unter dem Nabel.|Боль справа под пупком.||zone=nabel",
+      "B1|n|die Hüfte|Hüften|бедро, тазобедренный сустав|Nach dem Sturz tut ihr die Hüfte weh.|После падения у неё болит бедро.||zone=huefte",
+      "B2|n|die Leiste|Leisten|пах|Haben Sie eine Schwellung in der Leiste?|У вас есть припухлость в паху?||zone=leiste",
+      "B1|n|der Oberschenkel|Oberschenkel|бедро (от таза до колена)|Die Spritze bekommen Sie in den Oberschenkel.|Укол вам сделают в бедро.||zone=oberschenkel",
+      "B1|n|das Knie|Knie|колено|Können Sie das Knie beugen?|Можете согнуть колено?||zone=knie",
+      "B2|n|das Schienbein|Schienbeine|голень (спереди)|Sie hat eine Wunde am Schienbein.|У неё рана на голени.||zone=schienbein",
+      "B1|n|der Knöchel|Knöchel|лодыжка|Der Knöchel ist geschwollen.|Лодыжка опухла.||zone=knoechel",
+      "B1|n|der Fuß|Füße|стопа, нога|Bitte stellen Sie beide Füße auf den Boden.|Пожалуйста, поставьте обе ноги на пол.||zone=fuss",
+      "B1|n|die Zehe|Zehen|палец ноги|Können Sie die Zehen bewegen?|Можете пошевелить пальцами ног?||zone=zehe",
+      "B1|n|der Hinterkopf|Hinterköpfe|затылок|Sie ist auf den Hinterkopf gefallen.|Она упала на затылок.||zone=hinterkopf",
+      "B1|n|der Nacken|Nacken|шея сзади, загривок|Haben Sie Schmerzen im Nacken?|У вас болит шея сзади?||zone=nacken",
+      "B2|n|das Schulterblatt|Schulterblätter|лопатка|Der Schmerz zieht bis zum Schulterblatt.|Боль тянет до лопатки.||zone=schulterblatt",
+      "B1|n|der Rücken|Rücken|спина|Bitte drehen Sie sich auf den Rücken.|Пожалуйста, повернитесь на спину.||zone=ruecken",
+      "B1|n|das Kreuz||поясница|Tut Ihnen das Kreuz weh?|У вас болит поясница?||zone=kreuz",
+      "B1|n|der Ellenbogen|Ellenbogen|локоть|Er hat sich den Ellenbogen angeschlagen.|Он ударился локтем.|der Ellbogen|zone=ellenbogen",
+      "B2|n|das Gesäß|Gesäße|ягодицы|Die Spritze bekommen Sie ins Gesäß.|Укол вам сделают в ягодицу.||zone=gesaess",
+      "B2|n|die Kniekehle|Kniekehlen|подколенная ямка|In der Kniekehle ist eine Schwellung.|В подколенной ямке припухлость.||zone=kniekehle",
+      "B1|n|die Wade|Waden|икра (ноги)|Ist die Wade warm oder geschwollen?|Икра тёплая или опухшая?||zone=wade",
+      "B1|n|die Ferse|Fersen|пятка|An der Ferse hat sie eine Druckstelle.|На пятке у неё покраснение от давления.||zone=ferse",
+      "B1|n|das Haar|Haare|волосы|Soll ich Ihnen die Haare waschen?|Помыть вам волосы?||zone=haare",
+      "B1|n|die Stirn|Stirnen|лоб|Ich messe die Temperatur an der Stirn.|Я измерю температуру на лбу.||zone=stirn",
+      "B2|n|die Schläfe|Schläfen|висок|Der Kopfschmerz sitzt an den Schläfen.|Головная боль в висках.||zone=schlaefe",
+      "B2|n|die Augenbraue|Augenbrauen|бровь|Über der Augenbraue ist eine Platzwunde.|Над бровью рваная рана.||zone=augenbraue",
+      "B1|n|das Auge|Augen|глаз|Bitte öffnen Sie die Augen.|Пожалуйста, откройте глаза.||zone=auge",
+      "B1|n|das Ohr|Ohren|ухо|Ich messe das Fieber im Ohr.|Я измерю температуру в ухе.||zone=ohr",
+      "B1|n|die Nase|Nasen|нос|Bitte atmen Sie durch die Nase ein.|Пожалуйста, вдохните носом.||zone=nase",
+      "B1|n|die Wange|Wangen|щека|Die Wange ist geschwollen.|Щека опухла.||zone=wange",
+      "B1|n|der Mund|Münder|рот|Bitte spülen Sie den Mund aus.|Пожалуйста, прополощите рот.||zone=mund",
+      "B1|n|das Kinn|Kinne|подбородок|Bitte legen Sie das Kinn auf die Brust.|Пожалуйста, прижмите подбородок к груди.||zone=kinn",
+      "B2|n|der Kiefer|Kiefer|челюсть|Tut der Kiefer beim Kauen weh?|Болит челюсть, когда вы жуёте?||zone=kiefer",
+      "B1|n|das Herz|Herzen|сердце|Ich höre jetzt Ihr Herz ab.|Сейчас я послушаю ваше сердце.||img=herz",
+      "B1|n|die Lunge|Lungen|лёгкие|Ich höre die Lunge ab, bitte tief einatmen.|Я послушаю лёгкие, пожалуйста, глубоко вдохните.||img=lunge",
+      "B1|n|die Leber|Lebern|печень|Die Leber ist vergrößert.|Печень увеличена.||img=leber",
+      "B2|n|die Gallenblase|Gallenblasen|жёлчный пузырь|Morgen wird die Gallenblase entfernt.|Завтра удаляют жёлчный пузырь.||img=gallenblase",
+      "B1|n|der Magen|Mägen|желудок|Bitte kommen Sie mit leerem Magen.|Пожалуйста, приходите натощак.||img=magen",
+      "B1|n|der Darm|Därme|кишечник|Vor der Untersuchung muss der Darm leer sein.|Перед обследованием кишечник должен быть пустым.||img=darm",
+      "B1|n|die Niere|Nieren|почка|Die Nieren arbeiten nicht mehr richtig.|Почки больше не работают как следует.||img=niere",
+      "B1|n|die Harnblase|Harnblasen|мочевой пузырь|Wir legen einen Katheter in die Harnblase.|Мы поставим катетер в мочевой пузырь.||img=blase",
+      "B1|n|das Gehirn|Gehirne|головной мозг|Das CT zeigt das Gehirn.|КТ показывает головной мозг.||img=gehirn",
+      "B2|n|die Bauchspeicheldrüse|Bauchspeicheldrüsen|поджелудочная железа|Die Bauchspeicheldrüse ist entzündet.|Поджелудочная железа воспалена.||img=pankreas",
+      "B2|n|die Schilddrüse|Schilddrüsen|щитовидная железа|Ich taste jetzt Ihre Schilddrüse ab.|Сейчас я прощупаю вашу щитовидную железу.||img=schilddruese",
+      "B1|n|der Zahn|Zähne|зуб|Ich putze Ihnen jetzt die Zähne.|Сейчас я почищу вам зубы.||img=zaehne",
+      "B1|n|der Knochen|Knochen|кость|Der Knochen ist gebrochen.|Кость сломана.||img=knochen",
+      "B2|n|der Schädel|Schädel|череп|Nach dem Sturz wird der Schädel geröntgt.|После падения делают рентген черепа.||img=schaedel",
+      "B1|n|die Wirbelsäule|Wirbelsäulen|позвоночник|Bitte halten Sie die Wirbelsäule gerade.|Пожалуйста, держите позвоночник прямо.||img=wirbelsaeule",
+      "B2|n|das Becken|Becken|таз (кости)|Sie hat sich das Becken gebrochen.|Она сломала таз.||img=becken",
+      "B1|n|das Gelenk|Gelenke|сустав|Welche Gelenke sind geschwollen?|Какие суставы опухли?||img=gelenk",
+      "B1|n|der Muskel|Muskeln|мышца|Die Muskeln im Nacken sind verspannt.|Мышцы шеи напряжены.||img=muskel",
+      "B1|n|die Zunge|Zungen|язык (орган)|Die Zunge ist trocken und belegt.|Язык сухой и обложенный.||img=zunge"
+    ],
     anamnese: [
       "B1|s|Wie geht es Ihnen heute?|Как вы себя чувствуете сегодня?|Sie kommen morgens ins Patientenzimmer. Fragen Sie, wie sich der Patient fühlt.|Утром вы заходите в палату. Спросите, как пациент себя чувствует.|Wie geht's dir heute?|на «ты» — с пациентом так нельзя|Wie spät ist es heute?|спрашивает время, а не самочувствие",
       "B1|s|Was führt Sie zu uns?|Что привело вас к нам?|Ein Patient kommt in die Notaufnahme. Fragen Sie nach dem Grund für seinen Besuch.|Пациент пришёл в приёмное отделение. Спросите, по какой причине он обратился.|Wer hat Sie zu uns gebracht?|спрашивает, кто привёз, а не почему пришёл|Was willst du hier?|на «ты» и грубо",
@@ -173,7 +236,27 @@
 
   /* Pictures in img/ (WebP, about 480 px): Servier Medical Art, CC BY 4.0, cropped and resized.
      name: { src: the original file on smart.servier.com, title: its title there } */
-  var IMAGES = {};
+  var IMAGES = {
+    herz: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Coeur_beau.png', title: 'coeur' },
+    lunge: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/poumons_01.png', title: 'Poumons' },
+    leber: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/foie.png', title: 'foie' },
+    gallenblase: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/vesiculebil.png', title: 'Vésicule biliaire' },
+    magen: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/estomac.png', title: 'estomac' },
+    darm: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/intestins_01.png', title: 'intestins' },
+    niere: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Rein_beau.png', title: 'Beau rein' },
+    blase: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/vessie.png', title: 'Vessie' },
+    gehirn: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Cerveau_beau.png', title: 'Cerveau beau' },
+    pankreas: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/pancreas.png', title: 'pancréas' },
+    schilddruese: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Thyroide_normale.png', title: 'Thyroïde normale' },
+    zaehne: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Dents_adultes01.png', title: 'dents adultes' },
+    knochen: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/femur_01.png', title: 'Fémur' },
+    schaedel: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/crane_01.png', title: 'Crâne' },
+    wirbelsaeule: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/colonne_01.png', title: 'Colonne vertébrale' },
+    becken: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/bassin_01.png', title: 'Bassin' },
+    gelenk: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/articulation_01.png', title: 'Articulation' },
+    muskel: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/muscle_01.png', title: 'muscle' },
+    zunge: { src: 'https://smart.servier.com/wp-content/uploads/2016/10/Langue.png', title: 'langue' }
+  };
 
   var api = { TOPICS: DECKS, WORDS: build(), IMAGES: IMAGES, slug: slug, idOf: idOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

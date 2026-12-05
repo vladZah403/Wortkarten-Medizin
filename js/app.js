@@ -1771,7 +1771,7 @@
         '<button class="sp" data-act="say" aria-label="Озвучить слово" style="margin:-8px 0 0 auto">' + I.speakerSm + '</button></div>' + nextBtn();
     }
     return '<div class="train can-scroll">' + sHead('Задание') +
-      '<div class="mode-label"><span>' + (w.zone ? 'Картинка → слово' : 'Картинка → слово · ' + esc(TOPIC[w.topic] ? TOPIC[w.topic].ru : '')) + '</span>' +
+      '<div class="mode-label"><span lang="de">' + esc(TOPIC[w.topic] ? TOPIC[w.topic].de : '') + '</span>' +
         (w.zone ? '<span class="tag">' + VIEW_NAME[w.view || 'front'] + '</span>' : '') + '</div>' +
       '<div class="pic-card enter">' +
         '<div class="small muted">' + (w.zone ? 'Как называется эта часть тела?' : 'Что это?') + '</div>' +

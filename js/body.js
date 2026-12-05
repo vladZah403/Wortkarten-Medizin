@@ -5,7 +5,7 @@
 
   // one side of the body (the viewer's left); the other side is the same path mirrored
   var ARM = 'M62 76 Q50 79 48 96 L42 140 L34 190 Q29 202 31 214 Q35 224 42 216 L45 200 L55 146 L65 104 Z';
-  var LEG = 'M66 190 L100 194 L100 210 Q97 240 93 268 Q91 300 89 330 L90 343 Q90 349 84 349 L70 349 Q64 347 69 342 L76 335 Q76 300 74 268 Q66 230 66 190 Z';
+  var LEG = 'M64 190 L100 194 L99 204 Q94 226 90 250 Q87 268 89 290 Q89 312 86 334 L88 346 Q87 350 82 350 L66 350 Q61 348 66 343 L73 335 Q72 312 70 296 Q66 276 68 262 Q64 230 64 190 Z';
   var TORSO = 'M60 82 Q62 68 86 66 L114 66 Q138 68 140 82 L135 150 Q133 170 136 198 L64 198 Q67 170 65 150 Z';
   var FIGURE = '<ellipse class="bd" cx="100" cy="34" rx="20" ry="24"/><rect class="bd" x="90" y="52" width="20" height="18" rx="4"/>' +
     '<path class="bd" d="' + TORSO + '"/>' + both('<path class="bd" d="' + ARM + '"/><path class="bd" d="' + LEG + '"/>');
@@ -18,10 +18,10 @@
 
   var VIEWS = {
     front: FIGURE +
-      both(line('M70 76 Q84 82 96 78') + line('M80 270 Q84 276 88 270')) +
+      both(line('M70 76 Q84 82 96 78') + line('M72 270 Q78 276 85 270')) +
       line('M100 104 L100 112') + '<circle class="bd-line" cx="100" cy="150" r="2"/>' + line('M80 196 Q100 206 120 196'),
     back: FIGURE +
-      line('M100 72 L100 188') + both(line('M72 92 Q82 112 92 106') + line('M80 266 Q84 262 88 266')) +
+      line('M100 72 L100 188') + both(line('M72 92 Q82 112 92 106') + line('M72 266 Q78 262 85 266')) +
       line('M100 188 L100 204') + both(line('M74 204 Q86 212 98 204')),
     face: '<path class="bd" d="M22 360 Q26 312 72 302 L128 302 Q174 312 178 360 Z"/><rect class="bd" x="72" y="240" width="56" height="74" rx="10"/>' +
       both('<ellipse class="bd" cx="34" cy="178" rx="12" ry="22"/>' + line('M30 168 Q38 176 32 190')) +
@@ -48,24 +48,23 @@
     nabel: { view: 'front', x: 100, y: 150, r: 8 },
     huefte: { view: 'front', x: 68, y: 186, r: 11 },
     leiste: { view: 'front', x: 112, y: 200, r: 10 },
-    oberschenkel: { view: 'front', x: 82, y: 232, r: 14 },
-    knie: { view: 'front', x: 84, y: 270, r: 11 },
-    schienbein: { view: 'front', x: 84, y: 302, r: 11 },
-    knoechel: { view: 'front', x: 88, y: 336, r: 8 },
-    fuss: { view: 'front', x: 122, y: 344, r: 10 },
-    zehe: { view: 'front', x: 70, y: 346, r: 7 },
+    oberschenkel: { view: 'front', x: 79, y: 232, r: 13 },
+    knie: { view: 'front', x: 78, y: 270, r: 11 },
+    schienbein: { view: 'front', x: 80, y: 304, r: 10 },
+    knoechel: { view: 'front', x: 85, y: 336, r: 8 },
+    fuss: { view: 'front', x: 124, y: 345, r: 10 },
+    zehe: { view: 'front', x: 67, y: 346, r: 7 },
     // back
     hinterkopf: { view: 'back', x: 100, y: 26, r: 18 },
     nacken: { view: 'back', x: 100, y: 62, r: 11 },
     schulterblatt: { view: 'back', x: 80, y: 100, r: 13 },
     ruecken: { view: 'back', x: 120, y: 118, r: 16 },
-    wirbelsaeule: { view: 'back', x: 100, y: 136, r: 10 },
     kreuz: { view: 'back', x: 100, y: 176, r: 15 },
     ellenbogen: { view: 'back', x: 46, y: 140, r: 10 },
     gesaess: { view: 'back', x: 82, y: 204, r: 15 },
-    kniekehle: { view: 'back', x: 84, y: 268, r: 10 },
-    wade: { view: 'back', x: 116, y: 298, r: 12 },
-    ferse: { view: 'back', x: 86, y: 346, r: 8 },
+    kniekehle: { view: 'back', x: 78, y: 268, r: 10 },
+    wade: { view: 'back', x: 120, y: 298, r: 11 },
+    ferse: { view: 'back', x: 85, y: 346, r: 8 },
     // face
     haare: { view: 'face', x: 100, y: 80, r: 18 },
     stirn: { view: 'face', x: 100, y: 118, r: 18 },
@@ -77,7 +76,7 @@
     wange: { view: 'face', x: 136, y: 204, r: 15 },
     mund: { view: 'face', x: 100, y: 224, r: 14 },
     kinn: { view: 'face', x: 100, y: 254, r: 13 },
-    kiefer: { view: 'face', x: 54, y: 232, r: 12 }
+    kiefer: { view: 'face', x: 62, y: 228, r: 12 }
   };
 
   function svg(view, zone, opts) {
