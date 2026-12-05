@@ -5,6 +5,7 @@
      situation level|s|phrase|Russian|situation (DE)|situation (RU)|wrong 1|why wrong 1|wrong 2|why wrong 2|extra
      term pair level|t|term|word for the patient|Russian|example with the term|its Russian|patient sentence|its Russian|extra
      short     level|k|abbreviation|written out|Russian|example DE|example RU|extra (say=how it is read aloud)
+     patients  level|u|what patients say|standard German|Russian|patient sentence|its Russian|extra (pos=verb/adj/phrase)
    extra: key=value;key=value — zone (a spot on the body diagram), view (front/back/face),
    img (a picture in img/), scale (the pain-scale answer for these numbers).
    Ids come from the German text (m_seit_wann_haben_sie_die_schmerzen), so progress survives updates;
@@ -25,7 +26,8 @@
     { id: 'notfall', de: 'Notfall', ru: 'Экстренные ситуации', about: 'Слова и фразы для неотложных случаев' },
     { id: 'fachsprache', de: 'Fachsprache und Alltag', ru: 'Термин ↔ простыми словами', about: 'Как говорят врачи и как сказать пациенту' },
     { id: 'oesterreich', de: 'Österreich', ru: 'Австрия', about: 'Слова австрийской системы здравоохранения' },
-    { id: 'abkuerzungen', de: 'Abkürzungen', ru: 'Сокращения', about: 'Как пишут в документации и говорят на смене' }
+    { id: 'abkuerzungen', de: 'Abkürzungen', ru: 'Сокращения', about: 'Как пишут в документации и говорят на смене' },
+    { id: 'umgangssprache', de: 'Wie Patienten reden', ru: 'Как говорят пациенты', about: 'Разговорные и австрийские слова, которые вы услышите' }
   ];
 
   var RAW = {
@@ -546,6 +548,44 @@
       "B1|k|PFA|die Pflegefachassistenz|специалист-ассистент по уходу (Австрия)|Die PFA misst am Morgen die Vitalwerte.|Ассистент по уходу утром измеряет показатели.|say=P F A",
       "B2|k|MRSA|der multiresistente Staphylococcus aureus|MRSA, золотистый стафилококк, устойчивый к антибиотикам|Wegen MRSA liegt er im Einzelzimmer.|Из-за MRSA он лежит в одноместной палате.|say=M R S A",
       "B2|k|NAW|der Notarztwagen|машина скорой помощи с врачом (Австрия)|Der NAW ist in fünf Minuten da.|Машина с врачом будет через пять минут.|say=N A W"
+    ],
+    umgangssprache: [
+      "B1|u|sich verkühlen|sich erkälten|простудиться (австр.)|Im Garten habe ich mich verkühlt.|Я простыл в саду.|pos=verb",
+      "B1|u|das Kreuzweh|die Kreuzschmerzen|боль в пояснице (разг.)|Seit dem Umzug habe ich so ein Kreuzweh.|После переезда у меня так болит поясница.|",
+      "B1|u|das Halsweh|die Halsschmerzen|боль в горле (разг.)|Beim Schlucken habe ich Halsweh.|Мне больно глотать, болит горло.|",
+      "B1|u|marod|krank, angeschlagen|приболевший, разбитый (австр.)|Ich bin schon seit einer Woche marod.|Я уже неделю болею.|pos=adj",
+      "B1|u|das Gnack|der Nacken|шея сзади, загривок (австр.)|Mein Gnack ist ganz steif.|У меня совсем затекла шея.|",
+      "B1|u|die Haxen|die Beine|ноги (разг.)|Meine Haxen sind ganz geschwollen.|У меня совсем отекли ноги.|plOnly=1",
+      "B2|u|das Ohrwaschel|die Ohrmuschel, das Ohr|ухо, ушная раковина (австр.)|Mein Ohrwaschel tut weh, wenn ich darauf liege.|У меня болит ухо, когда я на нём лежу.|",
+      "B1|u|speiben|sich übergeben, erbrechen|рвать, тошнить (австр.)|In der Nacht habe ich zweimal gespieben.|Ночью меня дважды вырвало.|pos=verb",
+      "B1|u|das Speibsackerl|der Spuckbeutel|пакет для рвоты (австр.)|Bitte geben Sie mir schnell ein Speibsackerl!|Пожалуйста, дайте мне скорее пакет!|",
+      "B2|u|damisch|schwindlig, benommen|в голове туман, кружится голова (австр.)|Nach dem Aufstehen ist mir ganz damisch.|Когда я встаю, у меня всё плывёт.|pos=adj",
+      "B1|u|die Fieberblase|der Lippenherpes|герпес на губе (австр.)|Ich habe wieder eine Fieberblase an der Lippe.|У меня опять герпес на губе.|",
+      "B1|u|das Wimmerl|der Pickel|прыщ (австр.)|Am Rücken habe ich ein entzündetes Wimmerl.|На спине у меня воспалённый прыщ.|",
+      "B1|u|der Dippel|die Beule|шишка (австр.)|Seit dem Sturz habe ich einen Dippel am Kopf.|После падения у меня шишка на голове.|",
+      "B1|u|das Häusl|die Toilette|туалет (австр.)|Ich muss dringend aufs Häusl.|Мне срочно нужно в туалет.|",
+      "B1|u|grantig|schlecht gelaunt|раздражённый, ворчливый (австр.)|Entschuldigung, ich bin heute so grantig.|Извините, я сегодня такой раздражённый.|pos=adj",
+      "B2|u|patschert|ungeschickt|неловкий, неуклюжий (австр.)|Ich war patschert und bin gestolpert.|Я был неловким и споткнулся.|pos=adj",
+      "B1|u|sich anhauen|sich stoßen|удариться (австр.)|Ich habe mir das Knie am Tisch angehaut.|Я ударился коленом о стол.|pos=verb",
+      "B2|u|sich den Fuß übertreten|mit dem Fuß umknicken|подвернуть ногу (австр.)|Ich habe mir auf der Stiege den Fuß übertreten.|Я подвернул ногу на лестнице.|pos=phrase",
+      "B1|u|der Gelsenstich|der Mückenstich|укус комара (австр.)|Der Gelsenstich juckt furchtbar.|Укус комара ужасно чешется.|",
+      "B1|u|heuer|dieses Jahr|в этом году (австр.)|Heuer war ich schon zweimal im Spital.|В этом году я уже дважды лежал в больнице.|pos=adj",
+      "B1|u|der Sessel|der Stuhl|стул (в Австрии; в Германии Sessel — кресло)|Darf ich mich auf den Sessel setzen?|Можно мне сесть на стул?|",
+      "B1|u|das Gewand|die Kleidung|одежда (австр.)|Wo ist mein Gewand? Ich will mich anziehen.|Где моя одежда? Я хочу одеться.|",
+      "B1|u|die Patschen|die Hausschuhe|тапочки (австр.)|Meine Patschen stehen unter dem Bett.|Мои тапочки стоят под кроватью.|plOnly=1",
+      "B1|u|der Kasten|der Schrank|шкаф (австр.)|Meine Sachen sind im Kasten.|Мои вещи в шкафу.|",
+      "B1|u|die Stiege|die Treppe|лестница (австр.)|Ich bin auf der Stiege ausgerutscht.|Я поскользнулся на лестнице.|",
+      "B1|u|der Jänner|der Januar|январь (австр.)|Im Jänner hatte ich eine Lungenentzündung.|В январе у меня была пневмония.|",
+      "B1|u|der Feber|der Februar|февраль (австр.)|Die Operation war im Feber.|Операция была в феврале.|",
+      "B1|u|ein bisserl|ein bisschen|немножко (австр.)|Es tut nur ein bisserl weh.|Болит только немножко.|pos=adj",
+      "B1|u|sich niederlegen|sich hinlegen|прилечь (австр.)|Ich möchte mich ein bisserl niederlegen.|Я хотел бы немного прилечь.|pos=verb",
+      "B1|u|zwicken|leicht stechen|покалывать, пощипывать|Im Bauch zwickt es immer wieder.|В животе то и дело покалывает.|pos=verb",
+      "B1|u|Mir tut der ganze Fuß weh.|Mir tut das ganze Bein weh.|У меня болит вся нога (в Австрии Fuß часто значит всю ногу)|||pos=phrase",
+      "B1|u|Ich habe Zucker.|Ich habe Diabetes.|У меня диабет (разг.)|Mein Mann hat auch Zucker.|У моего мужа тоже диабет.|pos=phrase",
+      "B1|u|Ich habe Wasser in den Beinen.|Ich habe Ödeme in den Beinen.|У меня отёки на ногах (разг.)|||pos=phrase",
+      "B1|u|Mein Kreislauf spielt verrückt.|Mir ist schwindlig und schwach.|«Скачет давление», мне дурно (разг.)|||pos=phrase",
+      "B2|u|schlecht beieinander sein|in schlechtem Zustand sein|плохо себя чувствовать, быть слабым (австр.)|Die Oma ist heute schlecht beieinander.|Бабушка сегодня совсем слабая.|pos=phrase",
+      "B1|u|Grüß Gott!|Guten Tag!|Здравствуйте! (австр.)|Grüß Gott, Frau Doktor!|Здравствуйте, доктор!|pos=phrase"
     ]
   };
 
@@ -586,6 +626,12 @@
         if (kind === 's') {
           c = { de: f[2], article: '', ru: f[3], situation: f[4], situationRu: f[5], wrong: [[f[6], f[7]], [f[8], f[9]]], type: 'situation' };
           Object.assign(c, extras(f[10]));
+        } else if (kind === 'u') {
+          var said = splitArticle(f[2]);
+          c = { de: said.de, article: said.article, alltag: f[3], ru: f[4], exDe: f[5] || '', exRu: f[6] || '', type: 'colloq',
+            pos: said.article ? 'noun' : 'colloq' };
+          Object.assign(c, extras(f[7]));
+          c.plOnly = !!c.plOnly;
         } else if (kind === 'k') {
           c = { de: f[2], article: '', alltag: f[3], ru: f[4], exDe: f[5] || '', exRu: f[6] || '', type: 'abbr', pos: 'abbr' };
           Object.assign(c, extras(f[7]));

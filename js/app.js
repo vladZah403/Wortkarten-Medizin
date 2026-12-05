@@ -176,6 +176,7 @@
     notfall: ['#EF4444', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.2"/>'],
     fachsprache: ['#4F46E5', '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'],
     oesterreich: ['#C8102E', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10.3h18M3 13.7h18"/>'],
+    umgangssprache: ['#DB2777', '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 9v2.5M12.5 9v2.5"/>'],
     abkuerzungen: ['#0D9488', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 15l2-6 2 6M7.6 13.2h2.8M14 9h2.2a1.5 1.5 0 0 1 0 3H14zM14 12h2.6a1.5 1.5 0 0 1 0 3H14z"/>']
   };
   function topicArt(topic, size) {
@@ -574,7 +575,7 @@
 
   var STATUS = { new: 'новое', learning: 'учится', learned: 'выучено' };
   var POS = { noun: 'существительное', verb: 'глагол', adj: 'прилагательное / наречие', phrase: 'фраза' };
-  var TYPE = { situation: 'фраза для пациента', term: 'термин и простое слово', phrase: 'фраза', abbr: 'сокращение' };
+  var TYPE = { situation: 'фраза для пациента', term: 'термин и простое слово', phrase: 'фраза', abbr: 'сокращение', colloq: 'как говорят пациенты' };
   var FILTERS = LEVELS.map(function (l) { return [l, l]; }).concat([['new', 'Новые'], ['learning', 'Учатся'], ['learned', 'Выученные'],
     ['fav', 'Избранные'], ['hard', 'Трудные'], ['custom', 'Свои'], ['hidden', 'Скрытые']]);
   var FIELDS = ['de', 'article', 'plural', 'ru', 'exDe', 'exRu', 'at', 'topic', 'level', 'pos'];
@@ -850,7 +851,7 @@
     var out = [];
     WORDS.forEach(function (w) {
       if (!active(w)) return;
-      if (w.pos === 'phrase') out.push({ key: w.id, id: w.id, part: '', de: w.de, ru: w.ru, group: w.topic });
+      if (w.pos === 'phrase' && w.type !== 'colloq') out.push({ key: w.id, id: w.id, part: '', de: w.de, ru: w.ru, group: w.topic });
       if (w.alEx) out.push({ key: 'alex:' + w.id, id: w.id, part: 'alex', de: w.alEx, ru: w.alExRu || w.ru, group: 'explain' });
     });
     return out;
@@ -1562,7 +1563,7 @@
   }
 
   /** Short enough to type on a phone: words and short phrases, not whole sentences. */
-  function writable(w) { return !w.wrong && w.type !== 'abbr' && (w.pos !== 'phrase' || w.de.length <= 24); }
+  function writable(w) { return !w.wrong && w.type !== 'abbr' && w.type !== 'colloq' && (w.pos !== 'phrase' || w.de.length <= 24); }
 
   function startWrite(words) {
     var list = words || quizWords(10, writable);
@@ -2287,7 +2288,8 @@
       an abbreviation and its full form. */
   var PAIR_LABEL = {
     term: ['Fachsprache · как говорят врачи', 'Für Patienten · как сказать пациенту', 'Как сказать это пациенту?', 'Назовите термин и как сказать пациенту'],
-    abbr: ['Abkürzung · как пишут и говорят', 'Ausgeschrieben · полностью', 'Что означает это сокращение?', 'Назовите сокращение и что оно значит']
+    abbr: ['Abkürzung · как пишут и говорят', 'Ausgeschrieben · полностью', 'Что означает это сокращение?', 'Назовите сокращение и что оно значит'],
+    colloq: ['So sagen Patienten · разговорное', 'Hochdeutsch · как в учебнике', 'Как это сказать литературно?', 'Как это говорят пациенты?']
   };
   function pairLabel(w) { return PAIR_LABEL[w.type] || PAIR_LABEL.term; }
 

@@ -31,6 +31,10 @@ A web app (PWA): no server, no account, no App Store, works offline.
 - **Abbreviations**: RR, BZ, SpO2, i.v., p.o., b.B., ZVK, PEG, Z.n., V.a., o.B.,
   DGKP, PFA, NAW and more, recorded the way they are said on the ward and
   written out
+- **How patients speak**: colloquial and Austrian words you hear on the ward
+  (Kreuzweh, Gnack, speiben, Häusl, Patschen, Sessel = chair, Jänner,
+  *Ich habe Zucker*, *Mir tut der ganze Fuß weh* = the whole leg) with the
+  textbook word
 - **Dialogues**: six conversations step by step (admission, a morning on the
   ward, taking blood, abdominal pain in the emergency room, a fall,
   discharge); the patient's lines are recorded, your turns are situation
@@ -106,6 +110,7 @@ words      level|kind|word|plural|Russian|example DE|example RU|Austrian variant
 situation  level|s|phrase|Russian|situation DE|situation RU|wrong 1|why|wrong 2|why|extra
 term pair  level|t|term|plain word|Russian|example|its Russian|patient sentence|its Russian|extra
 short      level|k|abbreviation|written out|Russian|example DE|example RU|extra
+patients   level|u|what patients say|textbook German|Russian|patient sentence|its Russian|extra
 ```
 
 Dialogues (`DIALOGS_RAW`): lines `P|patient German|Russian|how to read it` and
