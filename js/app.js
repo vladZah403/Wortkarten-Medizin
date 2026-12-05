@@ -433,7 +433,7 @@
     tiles.push(quickTile('start-quiz', 'ru-de', 'green', I.test, 'Тест', '10 вопросов'));
     if (tiles.length % 2) tiles.push(quickTile('start-articles', '', 'orange', I.articles, 'Артикли', 'der die das'));
     return '<div class="head"><div class="head-left"><img class="logo" src="icons/icon.svg" alt="">' +
-        '<div><div class="brand">Medizin</div><div class="tagline">Немецкий для работы в Pflege · ' + LEVELS.join('–') + '</div></div></div>' +
+        '<div><div class="brand">Medizin</div><div class="tagline">Немецкий для работы в Pflege · <span style="white-space:nowrap">' + LEVELS.join('–') + '</span></div></div></div>' +
         '<button class="icon-btn" data-act="open-settings" aria-label="Настройки">' + I.gear + '</button></div>' +
       '<div class="greet" lang="de">' + greeting() + '</div>' +
       '<p>' + (studied ? 'Продолжим? Пациенты ждут.' : 'Начнём учить язык для работы?') + '</p>' +
@@ -709,7 +709,8 @@
           '<button class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Набор включён" data-act="deck-toggle" data-arg="' + t.id + '"></button></div>' +
         '<div class="set-row"><div><div>Проверено медиком</div><div class="note">Карточки проверяет специалист с медицинским образованием</div></div><b>' + checked + ' / ' + base + '</b></div>' +
       '</div>' +
-      (on ? '<button class="btn btn-primary" data-act="deck-start" data-arg="' + t.id + '">' + I.play + 'Учить этот набор</button>' : '') +
+      (on ? '<div class="btn-row"><button class="btn btn-primary" data-act="deck-start" data-arg="' + t.id + '">' + I.play + 'Учить</button>' +
+        '<button class="btn btn-soft" data-act="deck-listen" data-arg="' + t.id + '">' + I.headphones + 'Слушать</button></div>' : '') +
       '<div class="sec-head"><h2>Карточки · ' + cards.length + '</h2></div>' +
       '<div class="list">' + cards.map(function (w) { return rowHtml(w, true); }).join('') + '</div>';
   }
@@ -2087,6 +2088,9 @@
       toast(S.settings.off[arg] ? 'Набор выключен' : 'Набор включён');
     },
     'deck-start': function (arg) { startCards(0, arg); },
+    'deck-listen': function (arg) {
+      startListen(SRS.shuffle(visibleWords().filter(function (w) { return w.topic === arg && recorded(w); })).slice(0, 10));
+    },
     'open-body': function () { openPage({ name: 'body' }); },
     'body-view': function (arg) { ui.bodyView = arg; render(); },
     'body-tap': bodyTap,

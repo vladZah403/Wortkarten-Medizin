@@ -22,7 +22,8 @@ var FILES = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION)
-      .then(function (cache) { return cache.addAll(FILES); })
+      // past the browser's HTTP cache, so a new version never installs old files
+      .then(function (cache) { return cache.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });

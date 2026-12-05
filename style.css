@@ -269,6 +269,8 @@ h1 { margin: 0; font-size: 31px; font-weight: 800; letter-spacing: -0.6px; }
 .feedback.bad { color: var(--bad-ink); }
 .feedback svg { flex: none; margin-top: 1px; }
 .foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; flex: none; }
+/* a long screen scrolls, the Next button stays in sight */
+.train.can-scroll > .foot { position: sticky; bottom: calc(-1 * var(--bottom)); padding: 12px 0 var(--bottom); margin-bottom: calc(-1 * var(--bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 14px); z-index: 2; }
 .sentence { font-size: 23px; font-weight: 600; line-height: 1.35; text-align: center; }
 .gap { display: inline-block; min-width: 86px; border-bottom: 3px solid var(--accent); margin: 0 2px; color: transparent; line-height: 1.1; }
 .gap.filled { color: var(--ok-ink); border-color: var(--ok); }
