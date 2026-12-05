@@ -179,3 +179,13 @@ test('Pflegebericht: three different choices per gap, the right one first, a rec
     assert.ok(fs.existsSync(path.join(ROOT, 'audio', 'r_' + r.id + '.mp3')), r.id + ': no recording');
   }
 });
+
+test('organs: every organ on the diagram has a card with a picture', () => {
+  const organs = Object.entries(BODY.zones).filter(([, z]) => z.view === 'organs').map(([id]) => id);
+  assert.ok(organs.length >= 10);
+  for (const id of organs) {
+    const w = WORDS.find(x => x.zone === id);
+    assert.ok(w, id + ': no card');
+    assert.ok(w.img, w.id + ': an organ card also has a picture');
+  }
+});

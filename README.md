@@ -21,9 +21,10 @@ A web app (PWA): no server, no account, no App Store, works offline.
 - **Situation → phrase**: a situation on the ward in German (the Russian
   translation behind a button), three phrases to choose from; the wrong ones use the informal *du* or mean something else, and the
   app explains why after the answer
-- **Picture → word**: a spot on the body diagram (front, back, face) or an
-  illustration, four German words to choose from; an explore screen where a
-  tap on the diagram says the name
+- **Picture → word**: a spot on the body diagram (front, back, face, organs)
+  or an illustration, four German words to choose from; an organ is asked
+  either as its picture or as its place in the body; an explore screen
+  where a tap on the diagram says the name
 - **Term ↔ plain words**: *die Hypertonie* ↔ *der hohe Blutdruck*, both ways,
   with a sentence for the patient
 - **Pain scale** 0–10 with colours: the question, the patient's answers and

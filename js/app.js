@@ -764,18 +764,18 @@
     if (picked && (picked.view || 'front') !== view) picked = null;
     var pics = WORDS.filter(function (w) { return w.img && !w.custom && w.topic === 'koerper'; });
     return pageHead('Схема тела') +
-      '<div class="seg">' + ['front', 'back', 'face'].map(function (v) {
+      '<div class="seg">' + ['front', 'back', 'face', 'organs'].map(function (v) {
         return '<button class="' + (view === v ? 'on' : '') + '" data-act="body-view" data-arg="' + v + '">' + VIEW_NAME[v] + '</button>';
       }).join('') + '</div>' +
       '<div class="panel body-explore">' +
-        '<div class="body-box tap" data-act="body-tap" role="img" aria-label="Схема тела: нажмите на часть тела">' +
+        '<div class="body-box tap' + (view === 'organs' ? ' organs' : '') + '" data-act="body-tap" role="img" aria-label="' + (view === 'organs' ? 'Органы: нажмите на орган' : 'Схема тела: нажмите на часть тела') + '">' +
           BODY.svg(view, picked ? picked.zone : '', { dots: zoneCards(view).map(function (w) { return w.zone; }) }) + '</div>' +
         (picked
           ? '<div class="body-pick"><div style="min-width:0"><div class="row-de" lang="de" style="font-size:22px">' + deHtml(picked) + '</div>' +
               '<div class="muted">' + esc(picked.ru) + '</div></div>' +
               '<button class="sp" data-act="say" data-arg="' + esc(picked.id) + '" aria-label="Озвучить">' + I.speakerSm + '</button>' +
               '<button class="sp" data-act="open-word" data-arg="' + esc(picked.id) + '" aria-label="Открыть карточку">' + I.chevron + '</button></div>'
-          : '<div class="small muted" style="text-align:center">Нажмите на точку на схеме — услышите название</div>') +
+          : '<div class="small muted" style="text-align:center">' + (view === 'organs' ? 'Нажмите на орган — услышите название' : 'Нажмите на точку на схеме — услышите название') + '</div>') +
       '</div>' +
       '<button class="btn btn-primary" data-act="start-body">' + I.play + 'Проверить себя</button>' +
       (pics.length
@@ -1618,8 +1618,11 @@
     var list = (words || quizWords(10, isPic)).filter(isPic);
     if (!list.length) { toast('Пока нет карточек с картинками'); return; }
     sess = newSession('body', list.map(function (w) {
-      var same = pool.filter(function (o) { return !!o.zone === !!w.zone; });
-      return { id: w.id, opts: SRS.options(w, same.length >= 4 ? same : pool, 4, fullDe).map(function (o) { return o.id; }) };
+      // an organ with a picture is asked either way: the picture or its place on the diagram
+      var pic = !!w.img && (!w.zone || !BODY || Math.random() < 0.5);
+      var same = pool.filter(function (o) { return pic ? !!o.img && !o.zone === !w.zone : o.zone && o.view === w.view; });
+      if (same.length < 4) same = pool.filter(function (o) { return pic ? !!o.img : !!o.zone; });
+      return { id: w.id, pic: pic, opts: SRS.options(w, same.length >= 4 ? same : pool, 4, fullDe).map(function (o) { return o.id; }) };
     }), !!words);
     show();
   }
@@ -1889,10 +1892,11 @@
 
   // ---- picture → word
 
-  var VIEW_NAME = { front: 'Спереди', back: 'Сзади', face: 'Лицо' };
+  var VIEW_NAME = { front: 'Спереди', back: 'Сзади', face: 'Лицо', organs: 'Органы' };
 
   function bodyScreen() {
     var it = sess.items[sess.i], w = BY[it.id], done = sess.answered != null, right = sess.answered === w.id;
+    var spot = w.zone && BODY && !it.pic, organ = spot && w.view === 'organs';
     var foot = '';
     if (done) {
       foot = '<div class="feedback ' + (right ? 'ok' : 'bad') + '">' + (right ? OK_ICON : BAD_ICON) +
@@ -1901,10 +1905,10 @@
     }
     return '<div class="train can-scroll">' + sHead('Задание') +
       '<div class="mode-label"><span lang="de">' + esc(TOPIC[w.topic] ? TOPIC[w.topic].de : '') + '</span>' +
-        (w.zone ? '<span class="tag">' + VIEW_NAME[w.view || 'front'] + '</span>' : '') + '</div>' +
+        (spot ? '<span class="tag">' + VIEW_NAME[w.view || 'front'] + '</span>' : '') + '</div>' +
       '<div class="pic-card enter">' +
-        '<div class="small muted">' + (w.zone ? 'Как называется эта часть тела?' : 'Что это?') + '</div>' +
-        (w.zone ? '<div class="body-box">' + BODY.svg(w.view || 'front', w.zone) + '</div>'
+        '<div class="small muted">' + (organ ? 'Как называется этот орган?' : spot ? 'Как называется эта часть тела?' : 'Что это?') + '</div>' +
+        (spot ? '<div class="body-box' + (organ ? ' organs' : '') + '">' + BODY.svg(w.view || 'front', w.zone) + '</div>'
           : '<div class="pic big"><img src="img/' + esc(w.img) + '.webp" alt=""></div>') +
       '</div>' +
       answersHtml(it, w, function (o) { return '<span lang="de">' + deHtml(o) + '</span>'; }).replace('class="answers"', 'class="answers grid2"') +
