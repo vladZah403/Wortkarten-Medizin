@@ -1,0 +1,115 @@
+// Checks the medical decks for typing mistakes. Run: node --test tests/data.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { TOPICS, WORDS, IMAGES } = require('../js/data.js');
+const BODY = require('../js/body.js');
+
+const ROOT = path.join(__dirname, '..');
+const LEVELS = new Set(['B1', 'B2']);
+// the informal "du" has no place in what staff say to a patient
+const DU = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\b/i;
+// a language trainer, not a drug reference: no doses
+const DOSE = /\b\d+([.,]\d+)?\s?(mg|µg|mcg|ug|IE|I\.E\.|Einheiten)\b/;
+
+test('every deck has cards and every card has a deck', () => {
+  const ids = new Set(TOPICS.map(t => t.id));
+  assert.equal(ids.size, TOPICS.length, 'deck ids are unique');
+  for (const t of TOPICS) {
+    assert.ok(t.de && t.ru && t.about, t.id + ': name and description');
+    assert.ok(WORDS.some(w => w.topic === t.id), t.id + ' is empty');
+  }
+  for (const w of WORDS) assert.ok(ids.has(w.topic), w.id);
+});
+
+test('ids are unique and short', () => {
+  const seen = new Set();
+  for (const w of WORDS) {
+    assert.ok(!seen.has(w.id), 'twice: ' + w.id);
+    seen.add(w.id);
+    assert.match(w.id, /^m_[a-z0-9_]+$/);
+    assert.ok(w.id.length <= 50, w.id);
+  }
+});
+
+test('every card is filled in', () => {
+  for (const w of WORDS) {
+    assert.ok(LEVELS.has(w.level), w.id + ': level ' + w.level);
+    assert.ok(w.de.trim() && w.ru.trim(), w.id + ': German and Russian');
+    assert.equal(w.de, w.de.trim(), w.id);
+    assert.ok(!/  /.test(w.de + w.ru + w.exDe + w.exRu), w.id + ': double space');
+    assert.ok(!/[a-zäöüß]/i.test(w.ru.replace(/\b(e-card|ÖGK|EKG|MRT|CT|BMI|COPD)\b/g, '')) || /[а-яё]/i.test(w.ru), w.id + ': Russian side');
+    if (w.exDe) assert.ok(w.exRu, w.id + ': example without translation');
+    assert.equal(w.checked, false, w.id + ': nothing is checked by a medic yet');
+  }
+});
+
+test('nouns have an article, phrases do not', () => {
+  for (const w of WORDS) {
+    if (w.pos === 'noun' && w.type === 'word') assert.ok(w.article || w.plOnly, w.id + ': article');
+    if (w.type === 'situation' || w.type === 'phrase') assert.equal(w.article, '', w.id);
+  }
+});
+
+test('situations: the polite Sie form and two explained wrong variants', () => {
+  for (const w of WORDS.filter(x => x.type === 'situation')) {
+    assert.ok(w.situation && /[а-яё]/i.test(w.situation), w.id + ': situation in Russian');
+    assert.equal(w.wrong.length, 2, w.id);
+    for (const [text, why] of w.wrong) {
+      assert.ok(text && why, w.id + ': wrong variant and its reason');
+      assert.notEqual(text, w.de, w.id + ': a wrong variant equals the right one');
+    }
+    assert.notEqual(w.wrong[0][0], w.wrong[1][0], w.id + ': two equal wrong variants');
+    assert.ok(!DU.test(w.de), w.id + ': "du" in the right phrase');
+  }
+});
+
+test('what staff say is polite: no "du" in phrases and examples', () => {
+  for (const w of WORDS) {
+    if (w.type === 'phrase' && !w.scale && !w.pain) assert.ok(!DU.test(w.de), w.id);
+    assert.ok(!DU.test(w.exDe), w.id + ': example');
+    if (w.alEx) assert.ok(!DU.test(w.alEx), w.id + ': patient sentence');
+  }
+});
+
+test('term pairs have both words', () => {
+  for (const w of WORDS.filter(x => x.type === 'term')) {
+    assert.ok(w.alltag && w.alltag !== w.de, w.id + ': plain word');
+    assert.ok(w.exDe && w.alEx, w.id + ': both example sentences');
+  }
+});
+
+test('no doses or treatment schemes', () => {
+  for (const w of WORDS) {
+    for (const t of [w.de, w.exDe, w.alEx || '', w.situation || '']) assert.ok(!DOSE.test(t), w.id + ': ' + t);
+  }
+});
+
+test('body spots and pictures exist', () => {
+  for (const w of WORDS) {
+    if (w.zone) assert.ok(BODY.zones[w.zone], w.id + ': unknown spot ' + w.zone);
+    if (w.img) {
+      assert.ok(IMAGES[w.img], w.id + ': picture without a source: ' + w.img);
+      assert.ok(fs.existsSync(path.join(ROOT, 'img', w.img + '.webp')), w.id + ': no file img/' + w.img + '.webp');
+    }
+  }
+  for (const [name, im] of Object.entries(IMAGES)) {
+    assert.match(im.src, /^https:\/\/smart\.servier\.com\//, name + ': source');
+    assert.ok(WORDS.some(w => w.img === name), name + ': picture not used');
+  }
+  const spots = WORDS.filter(w => w.zone).map(w => w.zone);
+  assert.deepEqual(spots.filter((z, i) => spots.indexOf(z) !== i), [], 'one card per spot');
+});
+
+test('the pain scale covers 0 to 10 once', () => {
+  const scale = WORDS.filter(w => w.scale && w.scale !== 'q');
+  if (!scale.length) return;
+  assert.equal(WORDS.filter(w => w.scale === 'q').length, 1, 'one question');
+  const hits = new Array(11).fill(0);
+  for (const w of scale) {
+    const [a, b] = String(w.scale).split('-').map(Number);
+    for (let n = a; n <= (Number.isNaN(b) ? a : b); n++) hits[n]++;
+  }
+  assert.deepEqual(hits, new Array(11).fill(1));
+});
