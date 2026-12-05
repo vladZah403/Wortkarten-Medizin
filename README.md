@@ -1,7 +1,7 @@
 # Wortkarten Medizin
 
 German for medical and nursing staff in Austria (Pflege, Pflegeassistenz,
-doctors), level B1–B2, with Russian translations. Flash cards with spaced
+doctors), level B1–C1, with Russian translations. Flash cards with spaced
 repetition plus practice modes made for the ward: what to say to a patient,
 the body diagram, doctors' terms and plain words, the pain scale.
 A web app (PWA): no server, no account, no App Store, works offline.
@@ -27,6 +27,12 @@ A web app (PWA): no server, no account, no App Store, works offline.
   where a tap on the diagram says the name
 - **Term ↔ plain words**: *die Hypertonie* ↔ *der hohe Blutdruck*, both ways,
   with a sentence for the patient
+- **Deeper terms (B2–C1)**: three decks of about 100 terms from discharge
+  letters and reports: anatomy (*der Larynx* = *der Kehlkopf*, *der Lien*,
+  *das Duodenum*), diagnoses (*die Herzinsuffizienz*, *die Cholelithiasis*,
+  *der Diskusprolaps*, *das Delir*) and diagnostics and therapy
+  (*die Koronarangiographie*, *die Endoprothese*, *die Radiatio*); 36 of them
+  with a Servier picture
 - **Pain scale** 0–10 with colours: the question, the patient's answers and
   the kinds of pain
 - **Abbreviations**: RR, BZ, SpO2, i.v., p.o., b.B., ZVK, PEG, Z.n., V.a., o.B.,

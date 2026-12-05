@@ -42,6 +42,7 @@
   var WORDS = [], BY = {}, BASE = {};
   var LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var LEVELS = LEVEL_ORDER.filter(function (l) { return DATA.WORDS.some(function (w) { return w.level === l; }); });
+  var LEVEL_SPAN = LEVELS.length > 2 ? LEVELS[0] + '–' + LEVELS[LEVELS.length - 1] : LEVELS.join('–');
   DATA.WORDS.forEach(function (w) {
     BASE[w.id] = w;
     // a spot on the body diagram knows its view (front, back, face)
@@ -184,6 +185,9 @@
     notfall: ['#EF4444', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.2"/>'],
     fachsprache: ['#4F46E5', '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'],
     oesterreich: ['#C8102E', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10.3h18M3 13.7h18"/>'],
+    anatomie: ['#B45309', '<path d="M12 3.5v8.5"/><path d="M12 12c-1.3 0-2.3 1-3.2 2.6C7.6 16.9 6.3 19 4.7 19 3.6 19 3 18 3 16.2 3 11.6 4.8 7.4 7.2 6.2c1.4-.7 2.4.2 2.4 1.8v4.2"/><path d="M12 12c1.3 0 2.3 1 3.2 2.6 1.2 2.3 2.5 4.4 4.1 4.4 1.1 0 1.7-1 1.7-2.8 0-4.6-1.8-8.8-4.2-10-1.4-.7-2.4.2-2.4 1.8v4.2"/>'],
+    krankheiten: ['#9333EA', '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="M8 13h2l1.3-2.8 1.8 5 1.2-2.2H16"/>'],
+    eingriffe: ['#0369A1', '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M6 11h3l1.5-3 3 6 1.5-3h3M9 20.5h6M12 16.5v4"/>'],
     umgangssprache: ['#DB2777', '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 9v2.5M12.5 9v2.5"/>'],
     abkuerzungen: ['#0D9488', '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 15l2-6 2 6M7.6 13.2h2.8M14 9h2.2a1.5 1.5 0 0 1 0 3H14zM14 12h2.6a1.5 1.5 0 0 1 0 3H14z"/>']
   };
@@ -465,12 +469,12 @@
     tiles.push(quickTile('start-quiz', 'ru-de', 'green', I.test, 'Тест', '10 вопросов'));
     if (tiles.length % 2) tiles.push(quickTile('start-articles', '', 'orange', I.articles, 'Артикли', 'der die das'));
     return '<div class="head"><div class="head-left"><img class="logo" src="icons/icon.svg" alt="">' +
-        '<div><div class="brand">Medizin</div><div class="tagline">Немецкий для работы в Pflege · <span style="white-space:nowrap">' + LEVELS.join('–') + '</span></div></div></div>' +
+        '<div><div class="brand">Medizin</div><div class="tagline">Немецкий для работы в Pflege · <span style="white-space:nowrap">' + LEVEL_SPAN + '</span></div></div></div>' +
         '<button class="icon-btn" data-act="open-settings" aria-label="Настройки">' + I.gear + '</button></div>' +
       '<div class="greet" lang="de">' + greeting() + '</div>' +
       '<p>' + (studied ? 'Продолжим? Пациенты ждут.' : 'Начнём учить язык для работы?') + '</p>' +
       '<div class="hero rise">' + HERO_ART +
-        '<button class="lvl" data-act="open-settings">' + (lvl ? '<b>' + lvl + '</b>Ваш уровень' : '<b>' + LEVELS.join('–') + '</b>Все уровни') + I.chevron + '</button>' +
+        '<button class="lvl" data-act="open-settings">' + (lvl ? '<b>' + lvl + '</b>Ваш уровень' : '<b>' + LEVEL_SPAN + '</b>Все уровни') + I.chevron + '</button>' +
         hero + '</div>' +
       '<button class="panel prog" data-act="tab" data-arg="stats" style="text-align:left;width:100%">' +
         '<div><div class="small muted" style="font-size:15px;color:var(--ink);font-weight:600">Ваш прогресс</div>' +

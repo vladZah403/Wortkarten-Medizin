@@ -55,7 +55,7 @@ DUMP = (
 # theirs ("RR" -> "Err Err") when the script starts
 SAY = [("EKG", "E K G"), ("MRT", "M R T"), ("CT", "C T"), ("ÖGK", "Ö G K"), ("BMI", "B M I"), ("COPD", "C O P D"),
        ("i.v.", "intravenös"), ("i.m.", "intramuskulär"), ("s.c.", "subkutan"), ("z. B.", "zum Beispiel"),
-       ("bzw.", "beziehungsweise"), ("ca.", "circa")]
+       ("bzw.", "beziehungsweise"), ("ca.", "circa"), ("Lien", "Li en")]
 
 
 ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",

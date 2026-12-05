@@ -7,7 +7,7 @@ const { TOPICS, WORDS, IMAGES, NUMBERS, DIALOGS, REPORTS } = require('../js/data
 const BODY = require('../js/body.js');
 
 const ROOT = path.join(__dirname, '..');
-const LEVELS = new Set(['B1', 'B2']);
+const LEVELS = new Set(['B1', 'B2', 'C1']);
 // the informal "du" has no place in what staff say to a patient
 const DU = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\b/i;
 // a language trainer, not a drug reference: no doses
@@ -15,7 +15,8 @@ const DOSE = /\b\d+([.,]\d+)?\s?(mg|µg|mcg|ug|IE|I\.E\.|Einheiten)\b/;
 
 test('the decks of the plan and their sizes', () => {
   const plan = { koerper: 60, symptome: 50, anamnese: 40, untersuchung: 40, vitalwerte: 25, medikamente: 40,
-    pflege: 50, station: 40, notfall: 25, fachsprache: 60, oesterreich: 20, abkuerzungen: 30, umgangssprache: 30 };
+    pflege: 50, station: 40, notfall: 25, fachsprache: 60, oesterreich: 20, abkuerzungen: 30, umgangssprache: 30,
+    anatomie: 25, krankheiten: 40, eingriffe: 30 };
   assert.deepEqual(TOPICS.map(t => t.id), Object.keys(plan));
   for (const [id, n] of Object.entries(plan)) {
     assert.ok(WORDS.filter(w => w.topic === id).length >= n, id);
