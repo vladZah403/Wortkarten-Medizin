@@ -42,6 +42,10 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   var url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // only the app's own page is kept as the page: any other page of the site (README, a 404)
+  // would otherwise be stored as the app and open blank next time
+  var scope = new URL(self.registration.scope).pathname;
+  if (req.mode === 'navigate' && url.pathname !== scope && url.pathname !== scope + 'index.html') return;
   if (/\/(audio\/[^/]+\.mp3|img\/[^/]+\.webp)$/.test(url.pathname)) {
     // a recording or a picture does not change: the cache first, the network only once
     event.respondWith(
