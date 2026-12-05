@@ -1342,19 +1342,21 @@
       when the day's limit is used up). */
   function startCards(extraNew, topic) {
     var pool = topic ? WORDS.filter(function (w) { return w.topic === topic; }) : WORDS;
-    var q = queue(pool), items;
-    if (topic && !q.reviews.length && !q.news.length) extraNew = 5;
-    if (extraNew) {
+    var q = queue(pool), items = [];
+    // the day's cards; "more" alone adds new cards only; a deck gets at least 5 cards
+    if (!extraNew || topic) {
+      items = q.reviews.map(function (w) { return { id: w.id, kind: 'review' }; })
+        .concat(q.news.map(function (w) { return { id: w.id, kind: 'new' }; }));
+    }
+    var want = extraNew || (topic ? Math.max(0, 5 - items.length) : 0);
+    if (want) {
       var shown = {};
       q.news.forEach(function (w) { shown[w.id] = true; });
       var more = pool.filter(function (w) {
         var p = S.progress[w.id];
         return active(w) && !shown[w.id] && (!p || (!p.lastSeen && !p.hidden));
-      }).slice(0, extraNew);
-      items = more.map(function (w) { return { id: w.id, kind: 'new' }; });
-    } else {
-      items = q.reviews.map(function (w) { return { id: w.id, kind: 'review' }; })
-        .concat(q.news.map(function (w) { return { id: w.id, kind: 'new' }; }));
+      }).slice(0, want);
+      items = items.concat(more.map(function (w) { return { id: w.id, kind: 'new' }; }));
     }
     if (!items.length) { toast('Новых карточек больше нет'); return; }
     items.forEach(function (it) { it.dir = dirFor(); });

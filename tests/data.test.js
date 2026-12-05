@@ -110,7 +110,7 @@ test('the pain scale covers 0 to 10 once', () => {
   const hits = new Array(11).fill(0);
   for (const w of scale) {
     const [a, b] = String(w.scale).split('-').map(Number);
-    for (let n = a; n <= (Number.isNaN(b) ? a : b); n++) hits[n]++;
+    for (let n = a; n <= (b === undefined ? a : b); n++) hits[n]++;
   }
   assert.deepEqual(hits, new Array(11).fill(1));
 });
